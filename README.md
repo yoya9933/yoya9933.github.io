@@ -87,6 +87,18 @@ _site/
 
 部署腳本只會複製明確允許的公開檔案，不會把 repository metadata、CV 原始 HTML、淘汰的專案頁面或 private event data 放入 Pages artifact。
 
+## 本機預覽
+
+建置完成後，以任一靜態伺服器預覽 `_site/`（不要直接開原始 `index.html`，正式站的版本資訊、Changelog 與 sitemap 都是建置時產生的）：
+
+```bash
+bash scripts/build_site.sh
+python3 -m http.server 8000 --directory _site
+# 開啟 http://localhost:8000
+```
+
+只改文案時可先跑 `python3 scripts/check_site.py` 做完整性檢查，再建置預覽。
+
 ## 驗證
 
 ```bash
@@ -101,3 +113,7 @@ Pull request 會先跑建置與網站完整性檢查；推送到 `main` 後，�
 ## 部署
 
 Push / merge 到 `main` 後，`.github/workflows/deploy.yml` 會依序執行版本驗證、`_site` 建置與品質檢查、部署及正式站驗證，成功後才建立必要的 Git tag / GitHub Release。
+
+---
+
+作者 Sean — 作品集 https://yoya9933.page
