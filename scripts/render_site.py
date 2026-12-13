@@ -198,11 +198,17 @@ def render_timeline_groups(groups: list[dict], locale: str) -> str:
 
 
 def render_timeline(groups: list[dict], locale: str) -> str:
-    featured = [item for group in groups for item in group["items"] if item.get("mobile_featured")]
-    if len(featured) != 6:
-        raise RuntimeError(f"expected 6 selected mobile achievements, got {len(featured)}")
+    # One list for every viewport: featured (recent, technical) achievements
+    # stay visible; the complete remaining record folds into a disclosure.
+    featured_groups = [
+        {**group, "items": [item for item in group["items"] if item.get("featured")]}
+        for group in groups
+    ]
+    featured_count = sum(len(group["items"]) for group in featured_groups)
+    if featured_count == 0:
+        raise RuntimeError("expected at least one featured achievement")
     remaining = [
-        {**group, "items": [item for item in group["items"] if not item.get("mobile_featured")]}
+        {**group, "items": [item for item in group["items"] if not item.get("featured")]}
         for group in groups
     ]
     remaining_count = sum(len(group["items"]) for group in remaining)
@@ -211,13 +217,11 @@ def render_timeline(groups: list[dict], locale: str) -> str:
         else f"View {remaining_count} more achievements"
     )
     return (
-        f'<div class="achievements-desktop">{render_timeline_groups(groups, locale)}</div>'
-        '<div class="achievements-mobile">'
-        f'<div class="timeline">{"".join(render_timeline_item(item, locale) for item in featured)}</div>'
-        '<details class="achievements-more">'
+        render_timeline_groups(featured_groups, locale)
+        + '<details class="achievements-more">'
         f'<summary>{escape(more_label)}</summary>'
         f'<div class="achievements-more-content">{render_timeline_groups(remaining, locale)}</div>'
-        '</details></div>'
+        '</details>'
     )
 
 

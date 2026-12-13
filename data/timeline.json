@@ -26,7 +26,7 @@
               "en": "official winners ↗"
             }
           },
-          "mobile_featured": true
+          "featured": true
         },
         {
           "date": {
@@ -48,7 +48,7 @@
               "en": "result ↗"
             }
           },
-          "mobile_featured": true
+          "featured": true
         },
         {
           "date": {
@@ -69,8 +69,7 @@
               "zh": "公開報導 ↗",
               "en": "report ↗"
             }
-          },
-          "mobile_featured": true
+          }
         },
         {
           "date": {
@@ -98,8 +97,7 @@
           "detail": {
             "zh": "冠軍",
             "en": "Champion"
-          },
-          "mobile_featured": true
+          }
         },
         {
           "date": {
@@ -205,8 +203,7 @@
           "detail": {
             "zh": "學業表現",
             "en": "Academic performance"
-          },
-          "mobile_featured": true
+          }
         },
         {
           "date": {
@@ -354,8 +351,7 @@
           "detail": {
             "zh": "Agent Engineering",
             "en": "Agent Engineering"
-          },
-          "mobile_featured": true
+          }
         },
         {
           "date": {
@@ -411,7 +407,8 @@
           "detail": {
             "zh": "Edge AI",
             "en": "Edge AI"
-          }
+          },
+          "featured": true
         },
         {
           "date": {
