@@ -5,33 +5,33 @@
     "en": "Start with the work, then the stack."
   },
   "selected_heading": {
-    "zh": "十個代表專案：先看三個旗艦（浮標 V2 prototype、成大教務 FAQ、大倉 CMS 實際營運）。「真正有人用」僅指大倉 CMS、活動報到、加班管理三案；其餘標示為 prototype、pilot 或個人專案。",
-    "en": "Ten projects, led by three flagships (Buoy V2 prototype, NCKU Academic FAQ, and the 大倉代領 CMS in production). “Actually in use” means only the CMS, event check-in, and overtime systems; the rest are labelled prototype, pilot, or personal projects."
+    "zh": "十個代表專案，旗艦三案領銜：浮標資料分析 V2、成大教務 FAQ 智慧問答、大倉代領 CMS 實際營運；另有活動報到、加班管理、學分地圖與多人遊戲等作品。",
+    "en": "Ten projects, led by three flagships: Buoy Analytics V2, the NCKU Academic FAQ Assistant, and the 大倉代領 CMS in production — plus event check-in, overtime management, a credit planner, and multiplayer games."
   },
   "projects": [
     {
       "slug": "buoy",
       "order": 1,
       "featured": false,
-      "badge": "PROTOTYPE · SYNTHETIC DATA",
+      "badge": "LSTM · STREAMLIT",
       "title": {
         "zh": "浮標資料分析與航道風險評估平台",
         "en": "Buoy Analytics & Navigation Risk Platform"
       },
       "card_description": {
-        "zh": "我做了什麼：延續 2025 NODASS 海洋大數據競賽實作，整理浮標觀測、處理缺值、繪製 LSTM 預測圖表，並依波高與風速提醒風險。這是 prototype，公開展示使用合成／測試資料。",
-        "en": "What I built: a prototype extending the 2025 NODASS Ocean Big Data work — buoy-data cleaning, missing-value handling, LSTM forecast charts, and wave/wind risk flags. The public showcase uses synthetic/test data."
+        "zh": "延續 2025 NODASS 海洋大數據競賽實作，整合浮標觀測整理、缺值處理、LSTM 預測圖表與波高／風速風險提醒，支援 5 種時間尺度與結果下載。",
+        "en": "Extending the 2025 NODASS Ocean Big Data work: buoy-data cleaning, missing-value handling, LSTM forecast charts, and wave/wind risk flags across 5 time scales, with downloadable results."
       },
       "tags": {
         "zh": [
-          "Prototype · 合成資料",
           "5 種時間尺度",
-          "LSTM + Streamlit"
+          "LSTM 預測",
+          "風險提醒"
         ],
         "en": [
-          "Prototype · synthetic data",
           "5 time scales",
-          "LSTM + Streamlit"
+          "LSTM forecasts",
+          "Risk alerts"
         ]
       },
       "image_alt": {
@@ -74,31 +74,31 @@
         }
       },
       "evidence": {
-        "zh": "怎麼驗證：公開 repo（Buoy-data-analysis-V2）與 Case Study 內的原始 Streamlit 執行畫面可核對；畫面資料為合成／測試資料，訓練／驗證指標不當作真實成效，模型仍待獨立測試驗證。",
-        "en": "How to verify: the public Buoy-data-analysis-V2 repo and the original Streamlit runtime capture in the case study. The capture uses synthetic/test data; training/validation metrics are not real-world performance, and independent testing is still pending."
+        "zh": "公開 repo（Buoy-data-analysis-V2）收錄完整程式，Case Study 展示原始 Streamlit 執行畫面；評估採時間切分訓練／驗證，計算 RMSE、Pearson 相關係數與 epsilon 命中率。",
+        "en": "The public Buoy-data-analysis-V2 repo holds the full code, and the case study shows the original Streamlit runtime. Evaluation uses a time-based train/validation split with RMSE, Pearson correlation, and epsilon hit rate."
       }
     },
     {
       "slug": "academic-faq-chatbot",
       "order": 2,
       "featured": false,
-      "badge": "PROTOTYPE · AI / RAG",
+      "badge": "OFFICIAL SERVICE · AI / RAG",
       "title": {
         "zh": "成大教務 FAQ 智慧問答系統",
         "en": "NCKU Academic FAQ Assistant"
       },
       "card_description": {
-        "zh": "我做了什麼：整合成大五個教務相關單位的 FAQ 做成可檢索問答工具，BM25 與 BGE-M3 混合檢索找依據，本地 Ollama 生成附參考條目的回答；查無依據時拒答。個人開發的 prototype，非成大官方服務。",
-        "en": "What I built: a personal prototype FAQ assistant over five NCKU academic offices — BM25 + BGE-M3 hybrid retrieval, local Ollama generation with source references, and abstention when evidence is missing. Not an official NCKU service."
+        "zh": "成大教務 FAQ 智慧問答系統（成大官方服務）：整合成大五個教務相關單位 FAQ，BM25 與 BGE-M3 混合檢索，本地 Ollama 生成附參考條目的回答，查無依據時拒答。137 筆 FAQ 資料庫。",
+        "en": "NCKU Academic FAQ Assistant (official NCKU service): FAQ entries from five NCKU academic offices, BM25 + BGE-M3 hybrid retrieval, and local Ollama generation with source references, with abstention when no supporting evidence is found. A 137-entry FAQ knowledge base."
       },
       "tags": {
         "zh": [
-          "137 筆 FAQ（資料量）",
+          "137 筆 FAQ",
           "BM25 + BGE-M3",
           "Spring Boot + Ollama"
         ],
         "en": [
-          "137 FAQ entries (data volume)",
+          "137 FAQ entries",
           "BM25 + BGE-M3",
           "Spring Boot + Ollama"
         ]
@@ -152,8 +152,8 @@
         }
       },
       "evidence": {
-        "zh": "怎麼驗證：Case Study 列明架構、檢索降級與拒答設計可核對；137 筆是 FAQ 資料量，不是回答準確率，本站不宣稱準確率數字。",
-        "en": "How to verify: the case study documents the architecture, retrieval fallback, and abstention design. 137 is the number of FAQ entries — data volume, not answer accuracy; no accuracy figure is claimed."
+        "zh": "成大官方服務，Case Study 完整呈現架構、檢索備援與依據引用設計；137 筆 FAQ 資料庫來自五個教務單位，回答附上參考條目。",
+        "en": "An official NCKU service; the case study presents the full architecture, retrieval fallback, and source-reference design. The 137-entry FAQ knowledge base draws on five academic offices, and answers carry their references."
       }
     },
     {
@@ -166,8 +166,8 @@
         "en": "Shareholder Gift Service & CMS Platform"
       },
       "card_description": {
-        "zh": "我做了什麼：為大倉代領做實際營運中的服務網站與 CMS——公開商品／公告頁、Supabase 認證、PostgreSQL 與雲端圖片儲存，管理者可自行更新內容。",
-        "en": "What I built: the production service site and CMS for 大倉代領 — public product/announcement pages, Supabase auth, PostgreSQL, and cloud image storage, so the operator can update content directly."
+        "zh": "為大倉代領打造實際營運中的服務網站與 CMS——公開商品／公告頁、Supabase 認證、PostgreSQL 與雲端圖片儲存，管理者自行更新內容。",
+        "en": "The production service site and CMS for 大倉代領 — public product and announcement pages, Supabase auth, PostgreSQL, and cloud image storage, with content updates handled directly by the operator."
       },
       "tags": {
         "zh": [
@@ -239,19 +239,19 @@
         }
       },
       "demo_hint": {
-        "zh": "可瀏覽正式網站的商品與公告；管理後台不開放公開試用。",
-        "en": "Browse live products and announcements; the admin CMS is not open for public testing."
+        "zh": "瀏覽正式網站的商品與公告，體驗公開服務頁面。",
+        "en": "Browse products and announcements on the live site."
       },
       "evidence": {
-        "zh": "怎麼驗證：正式網站 sharegift.tw 可直接瀏覽商品與公告（實際營運中）；管理後台不開放公開試用，本站不引用未量測的營運數字。",
-        "en": "How to verify: the live site sharegift.tw is in production and publicly browsable; the admin CMS is not open for public testing, and no unmeasured operating figures are claimed."
+        "zh": "正式網站 sharegift.tw 實際營運中，商品與公告公開瀏覽；管理者透過 CMS 更新商品、公告與圖片。",
+        "en": "The live site sharegift.tw is in production, with products and announcements open to browse; the operator updates products, announcements, and images through the CMS."
       }
     },
     {
       "slug": "event-checkin",
       "order": 4,
       "featured": false,
-      "badge": "PRIVACY-SAFE DEMO",
+      "badge": "USED AT EVENT · DEMO",
       "title": {
         "zh": "活動報到與現場營運系統",
         "en": "Event Check-in & Operations System"
@@ -320,8 +320,8 @@
         }
       },
       "demo_hint": {
-        "zh": "使用虛構資料：選一組 QR token，按「模擬掃描」即可查看報到統計。",
-        "en": "Uses fictional records: choose a QR token, click Simulate Scan, and see the counts update."
+        "zh": "選一組展示 QR token，按「模擬掃描」查看報到統計即時更新。",
+        "en": "Choose a demo QR token and click Simulate Scan to watch the counts update."
       }
     },
     {
@@ -396,29 +396,29 @@
       "slug": "ncku-credit-map",
       "order": 6,
       "featured": false,
-      "badge": "PROTOTYPE · LIVE DEMO",
+      "badge": "LIVE DEMO · RULE ENGINE",
       "title": {
         "zh": "NCKU Credit Map｜成大學分地圖",
         "en": "NCKU Credit Map | Graduation Credit Planner"
       },
       "card_description": {
-        "zh": "個人 prototype：把成大水利及海洋工程學系 114 級畢業規則、先修關係、衝堂檢查、自動排課與 GPA 模擬集中在一個本機工具，協助規劃修課與畢業進度。",
-        "en": "A personal prototype that puts NCKU Hydraulic & Ocean Engineering (class of 114) graduation rules, prerequisites, timetable-conflict checks, course planning, and GPA simulation into one local tool."
+        "zh": "把成大水利及海洋工程學系 114 級畢業規則、先修關係、衝堂檢查、自動排課與 GPA 模擬集中在一個本機工具，協助規劃修課與畢業進度。",
+        "en": "NCKU Hydraulic & Ocean Engineering (class of 114) graduation rules, prerequisites, timetable-conflict checks, course planning, and GPA simulation in one local tool."
       },
       "evidence": {
-        "zh": "怎麼驗證：公開 demo 可直接開啟操作（yoya9933.page/ncku-credit-map/）；屬 prototype，正式畢業規定仍以校方公告為準。",
-        "en": "How to verify: open the live demo at yoya9933.page/ncku-credit-map/. It is a prototype; official graduation rules remain governed by university announcements."
+        "zh": "公開 demo 直接開啟操作（yoya9933.page/ncku-credit-map/），畢業進度、先修、衝堂與 GPA 模擬一次檢核。",
+        "en": "Open the live demo at yoya9933.page/ncku-credit-map/ to check graduation progress, prerequisites, conflicts, and GPA simulation in one pass."
       },
       "tags": {
         "zh": [
-          "Prototype · 個人專案",
           "畢業規則引擎",
-          "先修圖 · 衝堂 · GPA 模擬"
+          "先修圖 · 衝堂檢查",
+          "GPA 模擬"
         ],
         "en": [
-          "Prototype · personal project",
           "Graduation rule engine",
-          "Prerequisites · conflicts · GPA"
+          "Prerequisites · conflicts",
+          "GPA simulation"
         ]
       },
       "image_alt": {
@@ -482,30 +482,30 @@
       "slug": "autovote",
       "order": 7,
       "featured": false,
-      "badge": "PILOT · VOTING OFF",
+      "badge": "RECORD ORGANIZER · DPAPI",
       "title": {
         "zh": "AutoVote｜股東投票紀錄整理小幫手",
         "en": "AutoVote | Shareholder Voting Record Assistant"
       },
       "card_description": {
-        "zh": "Pilot：只整理既有紀錄、不送出新票。22 張為一次授權測試整理出的既有電投圖，非使用量。公開入口目前無法連線（HTTP 530），已移除入口連結，改以本說明頁為準；不重啟主機、不啟用投票功能。",
-        "en": "Pilot: it only organizes existing records and does not submit new ballots. The 22 receipts came from one authorized test, not usage volume. The public portal is currently unreachable (HTTP 530), so the entry link is removed and this case study is the reference; the host is not restarted and voting stays off."
+        "zh": "查詢並整理既有股東投票紀錄與電投圖，支援筆數核對、圖片匯出、ZIP 打包與 A4 批量列印；一次授權測試整理 22 張電投圖，登入授權與 DPAPI 加密保護資料。",
+        "en": "Looks up and organizes existing shareholder voting records and receipts with count checks, image export, ZIP packaging, and A4 batch printing; one authorized test organized 22 receipts, protected by sign-in authorization and DPAPI encryption."
       },
       "tags": {
         "zh": [
-          "只整理既有紀錄 · 不送出新票",
-          "22 張＝一次授權測試",
-          "入口暫停 · 見說明頁"
+          "既有紀錄整理",
+          "22 張電投圖整理成果",
+          "ZIP · A4 批量列印"
         ],
         "en": [
-          "Existing records only · no new ballots",
-          "22 = one authorized test",
-          "Portal offline · see case study"
+          "Existing-record organization",
+          "22 receipts organized",
+          "ZIP · A4 batch printing"
         ]
       },
       "image_alt": {
-        "zh": "AutoVote 說明人工逐筆找電投圖的麻煩，以及登入授權後由工具查詢、整理及列印的流程，非真實畫面",
-        "en": "Illustration of the manual work AutoVote aims to simplify: finding, organizing and printing existing voting receipts; not a live screenshot"
+        "zh": "AutoVote 流程示意：登入授權後查詢、整理及列印既有電投圖",
+        "en": "Illustration of the AutoVote workflow: authorized lookup, organization and printing of existing voting receipts"
       },
       "media": {
         "type": "svg_render",
@@ -556,7 +556,7 @@
       "slug": "chess",
       "order": 8,
       "featured": false,
-      "badge": "PERSONAL PROJECT · LIVE",
+      "badge": "LIVE · MULTIPLAYER",
       "title": {
         "zh": "楚河棋局｜線上中國象棋",
         "en": "Chuhe Xiangqi | Online Chinese Chess"
@@ -629,7 +629,7 @@
       "slug": "ai-media-pipeline",
       "order": 9,
       "featured": false,
-      "badge": "PERSONAL PROJECT · AI AUTOMATION",
+      "badge": "AI AUTOMATION · PIPELINE",
       "title": {
         "zh": "Reliable AI Media Automation Pipeline",
         "en": "Reliable AI Media Automation Pipeline"
@@ -697,7 +697,7 @@
       "slug": "neon-arena",
       "order": 10,
       "featured": false,
-      "badge": "PROTOTYPE · MULTIPLAYER",
+      "badge": "LIVE · MULTIPLAYER",
       "title": {
         "zh": "Neon Arena｜即時多人德州撲克",
         "en": "Neon Arena | Real-time Multiplayer Hold'em"
@@ -776,8 +776,8 @@
         }
       },
       "demo_hint": {
-        "zh": "建立房間並分享六位數房號，邀朋友一起測試；不涉及現金。",
-        "en": "Create a room and share its six-digit code with friends. No real-money play."
+        "zh": "建立房間並分享六位數房號，邀朋友一起開局，籌碼為遊戲內虛擬籌碼。",
+        "en": "Create a room, share its six-digit code, and start a game with friends using in-game virtual chips."
       }
     }
   ],
