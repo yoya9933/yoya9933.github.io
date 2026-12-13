@@ -132,23 +132,23 @@
           "en": "FAQ · hybrid retrieval · evidence · abstention"
         },
         "status": {
-          "zh": "Prototype · 個人開發的教務問答工具（非官方服務）",
-          "en": "Prototype · independent academic FAQ tool (not an official service)"
+          "zh": "成大官方服務 · 教務資訊查詢",
+          "en": "Official NCKU service · academic FAQ"
         },
         "stack": "Java 21 · Spring Boot 3 · LangChain4j · Ollama"
       },
       "case_page": {
         "zh": {
           "title": "成大教務 FAQ 智慧問答系統｜Yu Case Study",
-          "description": "以 Java、Spring Boot、BM25、BGE-M3 及 Ollama 建構成大教務 FAQ 問答系統。",
+          "description": "成大官方教務 FAQ 服務，整合 5 個教務單位的 137 筆 FAQ，透過混合檢索與本地模型提供附來源的回答。",
           "og_title": "成大教務 FAQ 智慧問答系統｜Yu",
-          "og_description": "137 筆 FAQ、Hybrid RAG、本地模型生成與依據引用。"
+          "og_description": "成大官方教務 FAQ 服務：137 筆 FAQ、混合檢索與來源引用。"
         },
         "en": {
           "title": "NCKU Academic FAQ Assistant | Yu Case Study",
-          "description": "Academic FAQ assistant using Java, Spring Boot, BM25, BGE-M3 and Ollama.",
+          "description": "The official NCKU academic FAQ service brings together 137 FAQs from five offices and provides source-linked answers via hybrid retrieval and local generation.",
           "og_title": "NCKU Academic FAQ Assistant | Yu",
-          "og_description": "137 FAQs, hybrid retrieval, local generation and evidence references."
+          "og_description": "Official NCKU academic FAQ service with 137 entries, hybrid retrieval, and source references."
         }
       },
       "evidence": {
