@@ -374,11 +374,12 @@ def main() -> int:
     selected_index = {project["slug"]: index for index, project in enumerate(selected)}
     timeline_groups = json.loads((ROOT / "data/timeline.json").read_text(encoding="utf-8"))["groups"]
     timeline_count = sum(len(group["items"]) for group in timeline_groups)
-    mobile_featured = sum(
-        bool(item.get("mobile_featured")) for group in timeline_groups for item in group["items"]
-    )
-    if mobile_featured != 6:
-        errors.append(f"mobile achievement selection must contain 6 entries, got {mobile_featured}")
+    featured_items = [
+        item for group in timeline_groups for item in group["items"] if item.get("featured")
+    ]
+    featured = len(featured_items)
+    if featured != 3:
+        errors.append(f"featured achievement selection must contain 3 entries, got {featured}")
     for rel, locale in (("index.html", "zh"), ("en/index.html", "en")):
         home_path = SITE / rel
         if not home_path.exists():
@@ -431,11 +432,16 @@ def main() -> int:
         expected = "船舶及海洋技術相關研究" if locale == "zh" else "Marine engineering and ocean technology research"
         if expected not in home:
             errors.append(f"NTU research assistant details missing in {rel}")
-        if home.count('class="timeline-item"') != timeline_count * 2:
-            errors.append(f"mobile and desktop timelines do not cover all achievements in {rel}")
-        if home.count('class="achievements-mobile"') != 1 or home.count('class="achievements-desktop"') != 1:
-            errors.append(f"responsive achievement containers missing from {rel}")
-        remaining = timeline_count - mobile_featured
+        if home.count('class="timeline-item"') != timeline_count:
+            errors.append(f"achievement timeline does not cover all achievements exactly once in {rel}")
+        if "achievements-mobile" in home or "achievements-desktop" in home:
+            errors.append(f"retired responsive achievement containers remain in {rel}")
+        disclosure = home.find('<details class="achievements-more">')
+        for item in featured_items:
+            title = escape(item["title"][locale])
+            if disclosure < 0 or not 0 <= home.find(title) < disclosure:
+                errors.append(f"featured achievement {title!r} is not visible before the disclosure in {rel}")
+        remaining = timeline_count - featured
         label = f"查看其餘 {remaining} 筆事蹟" if locale == "zh" else f"View {remaining} more achievements"
         if f"<summary>{label}</summary>" not in home or home.count('class="achievements-more"') != 1:
             errors.append(f"accessible native achievement disclosure missing from {rel}")
