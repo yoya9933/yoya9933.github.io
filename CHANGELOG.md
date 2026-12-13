@@ -2,6 +2,16 @@
 
 網站版本遵循 Semantic Versioning（SemVer）：`MAJOR.MINOR.PATCH`。
 
+## v1.8.37 — 2026-12-14
+
+作品先行：Selected Work 前移至首屏，旗艦卡先寫證據，AutoVote 移除失效入口。
+
+- Selected Work 移到 Hero 之後、Achievements／Experience 之前（中英文同步，章節編號重排）；導覽順序同步。
+- 首推三旗艦：浮標 V2（prototype、合成／測試資料，指標不當真實成效）、成大教務 FAQ（137 筆為資料量、非準確率）、大倉 CMS（實際營運）；旗艦卡先寫「我做了什麼／怎麼驗證」再放圖。
+- 「真正有人用」明確限定大倉 CMS、活動報到、加班管理三案；其餘標示 prototype／pilot／個人專案。
+- NCKU Credit Map 加入 Selected Work，連公開 demo（yoya9933.page/ncku-credit-map/），定位為個人 prototype。
+- AutoVote 公開入口目前 HTTP 530 無法連線，移除入口連結改連說明頁；文案明寫只整理既有紀錄、不送出新票，22 張為一次授權測試、非使用量。不重啟主機、不啟用投票功能。
+
 ## v1.8.36 — 2026-12-14
 
 精簡首頁事蹟清單，首屏只保留近年技術成果。

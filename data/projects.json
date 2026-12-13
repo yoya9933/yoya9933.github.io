@@ -5,13 +5,160 @@
     "en": "Start with the work, then the stack."
   },
   "selected_heading": {
-    "zh": "九個代表專案，涵蓋商業 CMS、校內系統、AI 問答、股東服務自動化、資料分析與多人 Web 產品。",
-    "en": "Nine projects spanning business CMS, university systems, AI FAQ, shareholder-service automation, data analysis, and multiplayer web products."
+    "zh": "十個代表專案：先看三個旗艦（浮標 V2 prototype、成大教務 FAQ、大倉 CMS 實際營運）。「真正有人用」僅指大倉 CMS、活動報到、加班管理三案；其餘標示為 prototype、pilot 或個人專案。",
+    "en": "Ten projects, led by three flagships (Buoy V2 prototype, NCKU Academic FAQ, and the 大倉代領 CMS in production). “Actually in use” means only the CMS, event check-in, and overtime systems; the rest are labelled prototype, pilot, or personal projects."
   },
   "projects": [
     {
-      "slug": "shareholder-cms",
+      "slug": "buoy",
       "order": 1,
+      "featured": false,
+      "badge": "PROTOTYPE · SYNTHETIC DATA",
+      "title": {
+        "zh": "浮標資料分析與航道風險評估平台",
+        "en": "Buoy Analytics & Navigation Risk Platform"
+      },
+      "card_description": {
+        "zh": "我做了什麼：延續 2025 NODASS 海洋大數據競賽實作，整理浮標觀測、處理缺值、繪製 LSTM 預測圖表，並依波高與風速提醒風險。這是 prototype，公開展示使用合成／測試資料。",
+        "en": "What I built: a prototype extending the 2025 NODASS Ocean Big Data work — buoy-data cleaning, missing-value handling, LSTM forecast charts, and wave/wind risk flags. The public showcase uses synthetic/test data."
+      },
+      "tags": {
+        "zh": [
+          "Prototype · 合成資料",
+          "5 種時間尺度",
+          "LSTM + Streamlit"
+        ],
+        "en": [
+          "Prototype · synthetic data",
+          "5 time scales",
+          "LSTM + Streamlit"
+        ]
+      },
+      "image_alt": {
+        "zh": "浮標資料分析平台功能預覽",
+        "en": "Buoy analytics feature preview"
+      },
+      "media": {
+        "type": "tracked_snapshot",
+        "source": "assets/projects/snapshots/buoy.webp"
+      },
+      "repo": "https://github.com/yoya9933/Buoy-data-analysis-V2",
+      "live": null,
+      "case_facts": {
+        "role": {
+          "zh": "資料與 ML 流程開發",
+          "en": "Data & ML pipeline development"
+        },
+        "scope": {
+          "zh": "Data QA · LSTM · 風險規則 · Streamlit",
+          "en": "Data QA · LSTM · risk rules · Streamlit"
+        },
+        "status": {
+          "zh": "Prototype · 合成／測試資料展示 · 公開 Repository",
+          "en": "Prototype · synthetic/test-data showcase · public repository"
+        },
+        "stack": "Python · Streamlit · Keras / LSTM"
+      },
+      "case_page": {
+        "zh": {
+          "title": "浮標資料分析平台｜Yu Case Study",
+          "description": "延續 2025 NODASS 海洋大數據競賽經驗的浮標資料分析專案，提供 Streamlit 資料整理、LSTM 預測和風險提醒。",
+          "og_title": "浮標資料分析與航道風險評估平台｜Yu",
+          "og_description": "2025 NODASS 海洋大數據競賽相關的後續實作：浮標資料處理、LSTM 預測與波高、風速風險提醒。"
+        },
+        "en": {
+          "title": "Buoy Analytics Platform | Yu Case Study",
+          "description": "Buoy analysis project following the 2025 NODASS Ocean Big Data Competition: Streamlit data preparation, LSTM forecasts and risk alerts.",
+          "og_title": "Buoy Analytics & Navigation Risk Platform",
+          "og_description": "A follow-up buoy analysis project informed by the 2025 NODASS Ocean Big Data Competition, with data cleaning, LSTM forecasts and risk alerts."
+        }
+      },
+      "evidence": {
+        "zh": "怎麼驗證：公開 repo（Buoy-data-analysis-V2）與 Case Study 內的原始 Streamlit 執行畫面可核對；畫面資料為合成／測試資料，訓練／驗證指標不當作真實成效，模型仍待獨立測試驗證。",
+        "en": "How to verify: the public Buoy-data-analysis-V2 repo and the original Streamlit runtime capture in the case study. The capture uses synthetic/test data; training/validation metrics are not real-world performance, and independent testing is still pending."
+      }
+    },
+    {
+      "slug": "academic-faq-chatbot",
+      "order": 2,
+      "featured": false,
+      "badge": "PROTOTYPE · AI / RAG",
+      "title": {
+        "zh": "成大教務 FAQ 智慧問答系統",
+        "en": "NCKU Academic FAQ Assistant"
+      },
+      "card_description": {
+        "zh": "我做了什麼：整合成大五個教務相關單位的 FAQ 做成可檢索問答工具，BM25 與 BGE-M3 混合檢索找依據，本地 Ollama 生成附參考條目的回答；查無依據時拒答。個人開發的 prototype，非成大官方服務。",
+        "en": "What I built: a personal prototype FAQ assistant over five NCKU academic offices — BM25 + BGE-M3 hybrid retrieval, local Ollama generation with source references, and abstention when evidence is missing. Not an official NCKU service."
+      },
+      "tags": {
+        "zh": [
+          "137 筆 FAQ（資料量）",
+          "BM25 + BGE-M3",
+          "Spring Boot + Ollama"
+        ],
+        "en": [
+          "137 FAQ entries (data volume)",
+          "BM25 + BGE-M3",
+          "Spring Boot + Ollama"
+        ]
+      },
+      "image_alt": {
+        "zh": "成大教務問答系統的檢索及回答架構示意圖",
+        "en": "Academic FAQ retrieval and answer architecture illustration"
+      },
+      "media": {
+        "type": "svg_render",
+        "source": "assets/projects/academic-faq-chatbot.svg",
+        "width": 1440,
+        "height": 900,
+        "quality": 85
+      },
+      "case_visual": {
+        "caption": {
+          "zh": "技術架構示意，非實際系統截圖。",
+          "en": "Architecture illustration, not a screenshot of the live application."
+        }
+      },
+      "repo": null,
+      "live": null,
+      "case_facts": {
+        "role": {
+          "zh": "AI 應用與後端開發",
+          "en": "AI application and backend development"
+        },
+        "scope": {
+          "zh": "FAQ · 混合檢索 · 依據引用 · 拒答",
+          "en": "FAQ · hybrid retrieval · evidence · abstention"
+        },
+        "status": {
+          "zh": "Prototype · 個人開發的教務問答工具（非官方服務）",
+          "en": "Prototype · independent academic FAQ tool (not an official service)"
+        },
+        "stack": "Java 21 · Spring Boot 3 · LangChain4j · Ollama"
+      },
+      "case_page": {
+        "zh": {
+          "title": "成大教務 FAQ 智慧問答系統｜Yu Case Study",
+          "description": "以 Java、Spring Boot、BM25、BGE-M3 及 Ollama 建構成大教務 FAQ 問答系統。",
+          "og_title": "成大教務 FAQ 智慧問答系統｜Yu",
+          "og_description": "137 筆 FAQ、Hybrid RAG、本地模型生成與依據引用。"
+        },
+        "en": {
+          "title": "NCKU Academic FAQ Assistant | Yu Case Study",
+          "description": "Academic FAQ assistant using Java, Spring Boot, BM25, BGE-M3 and Ollama.",
+          "og_title": "NCKU Academic FAQ Assistant | Yu",
+          "og_description": "137 FAQs, hybrid retrieval, local generation and evidence references."
+        }
+      },
+      "evidence": {
+        "zh": "怎麼驗證：Case Study 列明架構、檢索降級與拒答設計可核對；137 筆是 FAQ 資料量，不是回答準確率，本站不宣稱準確率數字。",
+        "en": "How to verify: the case study documents the architecture, retrieval fallback, and abstention design. 137 is the number of FAQ entries — data volume, not answer accuracy; no accuracy figure is claimed."
+      }
+    },
+    {
+      "slug": "shareholder-cms",
+      "order": 3,
       "featured": true,
       "badge": "IN PRODUCTION",
       "title": {
@@ -19,8 +166,8 @@
         "en": "Shareholder Gift Service & CMS Platform"
       },
       "card_description": {
-        "zh": "目前由大倉代領實際營運使用，整合公開服務網站、商品與公告 CMS、Supabase 認證、PostgreSQL 與雲端圖片儲存。",
-        "en": "Currently used in production by 大倉代領, combining the public service site, product and announcement CMS, Supabase authentication, PostgreSQL and cloud image storage."
+        "zh": "我做了什麼：為大倉代領做實際營運中的服務網站與 CMS——公開商品／公告頁、Supabase 認證、PostgreSQL 與雲端圖片儲存，管理者可自行更新內容。",
+        "en": "What I built: the production service site and CMS for 大倉代領 — public product/announcement pages, Supabase auth, PostgreSQL, and cloud image storage, so the operator can update content directly."
       },
       "tags": {
         "zh": [
@@ -94,11 +241,15 @@
       "demo_hint": {
         "zh": "可瀏覽正式網站的商品與公告；管理後台不開放公開試用。",
         "en": "Browse live products and announcements; the admin CMS is not open for public testing."
+      },
+      "evidence": {
+        "zh": "怎麼驗證：正式網站 sharegift.tw 可直接瀏覽商品與公告（實際營運中）；管理後台不開放公開試用，本站不引用未量測的營運數字。",
+        "en": "How to verify: the live site sharegift.tw is in production and publicly browsable; the admin CMS is not open for public testing, and no unmeasured operating figures are claimed."
       }
     },
     {
       "slug": "event-checkin",
-      "order": 2,
+      "order": 4,
       "featured": false,
       "badge": "PRIVACY-SAFE DEMO",
       "title": {
@@ -175,7 +326,7 @@
     },
     {
       "slug": "overtime-management",
-      "order": 3,
+      "order": 5,
       "featured": false,
       "badge": "IN USE · NCKU CTLD",
       "title": {
@@ -242,82 +393,94 @@
       }
     },
     {
-      "slug": "academic-faq-chatbot",
-      "order": 4,
+      "slug": "ncku-credit-map",
+      "order": 6,
       "featured": false,
-      "badge": "AI / RAG",
+      "badge": "PROTOTYPE · LIVE DEMO",
       "title": {
-        "zh": "成大教務 FAQ 智慧問答系統",
-        "en": "NCKU Academic FAQ Assistant"
+        "zh": "NCKU Credit Map｜成大學分地圖",
+        "en": "NCKU Credit Map | Graduation Credit Planner"
       },
       "card_description": {
-        "zh": "整合成大五個教務相關單位的 137 筆 FAQ，透過 BM25 與 BGE-M3 混合檢索查找依據，並使用本地 Ollama 模型生成附參考條目的回答。",
-        "en": "A 137-entry academic FAQ assistant for five NCKU offices, combining BM25 and BGE-M3 retrieval, local Ollama answer generation, and FAQ source references."
+        "zh": "個人 prototype：把成大水利及海洋工程學系 114 級畢業規則、先修關係、衝堂檢查、自動排課與 GPA 模擬集中在一個本機工具，協助規劃修課與畢業進度。",
+        "en": "A personal prototype that puts NCKU Hydraulic & Ocean Engineering (class of 114) graduation rules, prerequisites, timetable-conflict checks, course planning, and GPA simulation into one local tool."
+      },
+      "evidence": {
+        "zh": "怎麼驗證：公開 demo 可直接開啟操作（yoya9933.page/ncku-credit-map/）；屬 prototype，正式畢業規定仍以校方公告為準。",
+        "en": "How to verify: open the live demo at yoya9933.page/ncku-credit-map/. It is a prototype; official graduation rules remain governed by university announcements."
       },
       "tags": {
         "zh": [
-          "137 筆 FAQ",
-          "BM25 + BGE-M3",
-          "Spring Boot + Ollama"
+          "Prototype · 個人專案",
+          "畢業規則引擎",
+          "先修圖 · 衝堂 · GPA 模擬"
         ],
         "en": [
-          "137 FAQ entries",
-          "BM25 + BGE-M3",
-          "Spring Boot + Ollama"
+          "Prototype · personal project",
+          "Graduation rule engine",
+          "Prerequisites · conflicts · GPA"
         ]
       },
       "image_alt": {
-        "zh": "成大教務問答系統的檢索及回答架構示意圖",
-        "en": "Academic FAQ retrieval and answer architecture illustration"
+        "zh": "NCKU Credit Map 學分地圖功能示意圖",
+        "en": "NCKU Credit Map feature illustration"
       },
       "media": {
         "type": "svg_render",
-        "source": "assets/projects/academic-faq-chatbot.svg",
+        "source": "assets/projects/ncku-credit-map.svg",
         "width": 1440,
         "height": 900,
         "quality": 85
       },
       "case_visual": {
         "caption": {
-          "zh": "技術架構示意，非實際系統截圖。",
-          "en": "Architecture illustration, not a screenshot of the live application."
+          "zh": "功能示意圖，非 demo 實際截圖。",
+          "en": "Feature illustration, not a screenshot of the demo."
         }
       },
       "repo": null,
-      "live": null,
+      "live": "https://yoya9933.page/ncku-credit-map/",
+      "live_label": {
+        "zh": "開啟 Demo ↗",
+        "en": "Open Demo ↗"
+      },
+      "demo_hint": {
+        "zh": "直接開啟 demo 即可查看畢業進度、候選課衝堂檢查與 GPA 模擬。",
+        "en": "Open the demo to see graduation progress, conflict checks, and GPA simulation."
+      },
       "case_facts": {
         "role": {
-          "zh": "AI 應用與後端開發",
-          "en": "AI application and backend development"
+          "zh": "個人專案開發",
+          "en": "Personal project development"
         },
         "scope": {
-          "zh": "FAQ · 混合檢索 · 依據引用 · 拒答",
-          "en": "FAQ · hybrid retrieval · evidence · abstention"
+          "zh": "畢業規則 · 先修圖 · 衝堂檢查 · 排課 · GPA 模擬",
+          "en": "Graduation rules · prerequisites · conflicts · planning · GPA"
         },
         "status": {
-          "zh": "獨立開發的教務問答工具",
-          "en": "Independent academic FAQ assistant"
+          "zh": "Prototype · 公開 demo 可操作",
+          "en": "Prototype · live public demo"
         },
-        "stack": "Java 21 · Spring Boot 3 · LangChain4j · Ollama"
+        "stack": "Rule engine · Local web tool"
       },
       "case_page": {
         "zh": {
-          "title": "成大教務 FAQ 智慧問答系統｜Yu Case Study",
-          "description": "以 Java、Spring Boot、BM25、BGE-M3 及 Ollama 建構成大教務 FAQ 問答系統。",
-          "og_title": "成大教務 FAQ 智慧問答系統｜Yu",
-          "og_description": "137 筆 FAQ、Hybrid RAG、本地模型生成與依據引用。"
+          "title": "NCKU Credit Map｜成大學分地圖｜Yu Case Study",
+          "description": "成大水利及海洋工程學系學分規劃 prototype：畢業規則、先修、衝堂、自動排課與 GPA 模擬，公開 demo 可直接操作。",
+          "og_title": "NCKU Credit Map｜成大學分地圖｜Yu",
+          "og_description": "規則式學分規劃與畢業決策支援 prototype，公開 demo 可操作。"
         },
         "en": {
-          "title": "NCKU Academic FAQ Assistant | Yu Case Study",
-          "description": "Academic FAQ assistant using Java, Spring Boot, BM25, BGE-M3 and Ollama.",
-          "og_title": "NCKU Academic FAQ Assistant | Yu",
-          "og_description": "137 FAQs, hybrid retrieval, local generation and evidence references."
+          "title": "NCKU Credit Map | Yu Case Study",
+          "description": "A graduation-planning prototype for NCKU Hydraulic & Ocean Engineering: rules, prerequisites, conflict checks, course planning and GPA simulation, with a live demo.",
+          "og_title": "NCKU Credit Map | Yu",
+          "og_description": "Rule-based credit planning and graduation decision-support prototype with a live demo."
         }
       }
     },
     {
       "slug": "autovote",
-      "order": 5,
+      "order": 7,
       "featured": false,
       "badge": "PILOT · VOTING OFF",
       "title": {
@@ -325,19 +488,19 @@
         "en": "AutoVote | Shareholder Voting Record Assistant"
       },
       "card_description": {
-        "zh": "處理股東紀念品相關資料時，電投圖常得逐筆查詢、存檔和排版。我做了 AutoVote 來減少這些重複工作，目前已在本機整理出 22 筆既有電投圖；新票自動送出仍待驗收。",
-        "en": "Looking up voting records, saving receipts and preparing them for printing can be repetitive. I built AutoVote to make that easier. It has exported 22 existing receipts locally; submitting new ballots is not yet enabled."
+        "zh": "Pilot：只整理既有紀錄、不送出新票。22 張為一次授權測試整理出的既有電投圖，非使用量。公開入口目前無法連線（HTTP 530），已移除入口連結，改以本說明頁為準；不重啟主機、不啟用投票功能。",
+        "en": "Pilot: it only organizes existing records and does not submit new ballots. The 22 receipts came from one authorized test, not usage volume. The public portal is currently unreachable (HTTP 530), so the entry link is removed and this case study is the reference; the host is not restarted and voting stays off."
       },
       "tags": {
         "zh": [
-          "減少重複查詢與整理",
-          "22 筆既有電投圖",
-          "下載、打包與列印"
+          "只整理既有紀錄 · 不送出新票",
+          "22 張＝一次授權測試",
+          "入口暫停 · 見說明頁"
         ],
         "en": [
-          "Less manual lookup",
-          "22 existing receipts",
-          "Download, bundle & print"
+          "Existing records only · no new ballots",
+          "22 = one authorized test",
+          "Portal offline · see case study"
         ]
       },
       "image_alt": {
@@ -358,11 +521,7 @@
         }
       },
       "repo": null,
-      "live": "https://vote.sharegift.tw/",
-      "live_label": {
-        "zh": "查看公開入口 ↗",
-        "en": "View Public Portal ↗"
-      },
+      "live": null,
       "case_facts": {
         "role": {
           "zh": "系統設計與全端開發",
@@ -373,21 +532,21 @@
           "en": "Existing-record lookup · receipt organization · batch printing"
         },
         "status": {
-          "zh": "公開入口已上線 · 新票送出關閉，待正式驗收",
-          "en": "Public portal online · new-ballot submission disabled pending validation"
+          "zh": "Pilot · 公開入口目前無法連線（HTTP 530）· 只整理既有紀錄、不送出新票",
+          "en": "Pilot · public portal unreachable (HTTP 530) · existing records only, no new ballots"
         },
         "stack": "Python · FastAPI · Playwright · SQLite · Windows DPAPI"
       },
       "case_page": {
         "zh": {
           "title": "AutoVote｜股東投票紀錄整理小幫手｜Yu Case Study",
-          "description": "為了減少股東電子投票紀錄逐筆查詢、存圖、列印的麻煩，我開發了 AutoVote；已在本機整理 22 筆既有電投圖，新票自動送出待驗收。",
+          "description": "AutoVote pilot：只整理既有投票紀錄、不送出新票；22 張為一次授權測試、非使用量；公開入口目前無法連線，改以說明頁為準。",
           "og_title": "AutoVote｜把股東電投圖整理變簡單｜Yu",
           "og_description": "從重複登入、找圖到批次整理列印：我為什麼做 AutoVote，以及它目前做到哪裡。"
         },
         "en": {
           "title": "AutoVote | Shareholder Voting Record Assistant | Yu Case Study",
-          "description": "Why I built AutoVote to simplify repetitive shareholder voting-record lookups, receipt collection and printing. 22 existing receipts exported locally; new voting is not yet validated.",
+          "description": "AutoVote pilot: organizes existing voting records only and submits no new ballots; 22 receipts were one authorized test, not usage; the public portal is currently unreachable.",
           "og_title": "AutoVote | Make Voting Receipts Easier to Organize | Yu",
           "og_description": "Why I built AutoVote, what it helps with, and the current limits of its voting-receipt workflow."
         }
@@ -395,9 +554,9 @@
     },
     {
       "slug": "chess",
-      "order": 6,
+      "order": 8,
       "featured": false,
-      "badge": null,
+      "badge": "PERSONAL PROJECT · LIVE",
       "title": {
         "zh": "楚河棋局｜線上中國象棋",
         "en": "Chuhe Xiangqi | Online Chinese Chess"
@@ -442,8 +601,8 @@
           "en": "Server rules · multiplayer rooms · WebSocket · D1"
         },
         "status": {
-          "zh": "Live",
-          "en": "Live"
+          "zh": "個人專案 · 已上線可玩",
+          "en": "Personal project · live"
         },
         "stack": "JavaScript · Cloudflare Workers · Durable Objects · D1"
       },
@@ -468,9 +627,9 @@
     },
     {
       "slug": "ai-media-pipeline",
-      "order": 7,
+      "order": 9,
       "featured": false,
-      "badge": "AI AUTOMATION",
+      "badge": "PERSONAL PROJECT · AI AUTOMATION",
       "title": {
         "zh": "Reliable AI Media Automation Pipeline",
         "en": "Reliable AI Media Automation Pipeline"
@@ -514,8 +673,8 @@
           "en": "RSS · dedupe · fallback · publish recovery · alerts"
         },
         "status": {
-          "zh": "公開 Repository / Case Study",
-          "en": "Public repository / case study"
+          "zh": "個人專案 · 公開 Repository / Case Study",
+          "en": "Personal project · public repository / case study"
         },
         "stack": "Python · MoneyPrinterTurbo · publishing adapters"
       },
@@ -535,75 +694,10 @@
       }
     },
     {
-      "slug": "buoy",
-      "order": 8,
-      "featured": false,
-      "badge": null,
-      "title": {
-        "zh": "浮標資料分析與航道風險評估平台",
-        "en": "Buoy Analytics & Navigation Risk Platform"
-      },
-      "card_description": {
-        "zh": "延續 2025 NODASS 海洋大數據競賽的實作，整理浮標觀測、繪製預測圖表，並依波高與風速提醒風險；模型仍待獨立測試驗證。",
-        "en": "Building on the 2025 NODASS Ocean Big Data Competition, this app cleans buoy observations, charts forecasts and flags wave/wind risks; independent model testing is still pending."
-      },
-      "tags": {
-        "zh": [
-          "5 種時間尺度",
-          "4 種缺值策略",
-          "4 種輸出"
-        ],
-        "en": [
-          "5 time scales",
-          "4 missing-data strategies",
-          "4 export formats"
-        ]
-      },
-      "image_alt": {
-        "zh": "浮標資料分析平台功能預覽",
-        "en": "Buoy analytics feature preview"
-      },
-      "media": {
-        "type": "tracked_snapshot",
-        "source": "assets/projects/snapshots/buoy.webp"
-      },
-      "repo": "https://github.com/yoya9933/Buoy-data-analysis-V2",
-      "live": null,
-      "case_facts": {
-        "role": {
-          "zh": "資料與 ML 流程開發",
-          "en": "Data & ML pipeline development"
-        },
-        "scope": {
-          "zh": "Data QA · LSTM · 風險規則 · Streamlit",
-          "en": "Data QA · LSTM · risk rules · Streamlit"
-        },
-        "status": {
-          "zh": "公開 Repository / Case Study",
-          "en": "Public repository / case study"
-        },
-        "stack": "Python · Streamlit · Keras / LSTM"
-      },
-      "case_page": {
-        "zh": {
-          "title": "浮標資料分析平台｜Yu Case Study",
-          "description": "延續 2025 NODASS 海洋大數據競賽經驗的浮標資料分析專案，提供 Streamlit 資料整理、LSTM 預測和風險提醒。",
-          "og_title": "浮標資料分析與航道風險評估平台｜Yu",
-          "og_description": "2025 NODASS 海洋大數據競賽相關的後續實作：浮標資料處理、LSTM 預測與波高、風速風險提醒。"
-        },
-        "en": {
-          "title": "Buoy Analytics Platform | Yu Case Study",
-          "description": "Buoy analysis project following the 2025 NODASS Ocean Big Data Competition: Streamlit data preparation, LSTM forecasts and risk alerts.",
-          "og_title": "Buoy Analytics & Navigation Risk Platform",
-          "og_description": "A follow-up buoy analysis project informed by the 2025 NODASS Ocean Big Data Competition, with data cleaning, LSTM forecasts and risk alerts."
-        }
-      }
-    },
-    {
       "slug": "neon-arena",
-      "order": 9,
+      "order": 10,
       "featured": false,
-      "badge": "REAL-TIME MULTIPLAYER",
+      "badge": "PROTOTYPE · MULTIPLAYER",
       "title": {
         "zh": "Neon Arena｜即時多人德州撲克",
         "en": "Neon Arena | Real-time Multiplayer Hold'em"

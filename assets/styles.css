@@ -1607,3 +1607,16 @@ body.autovote-page {
     scroll-behavior: auto !important;
   }
 }
+
+/* Flagship evidence copy sits before the card image. */
+.project-card .project-evidence {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: #f6f7ff;
+  border-radius: 0 12px 12px 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.project-card .project-evidence + .project-media { margin-top: 18px; }
+.project-card .project-evidence + .project-demo-hint { margin-top: 12px; }

@@ -134,14 +134,28 @@ def render_selected_card(project: dict, locale: str, site_url: str) -> str:
     tags = "".join(f"<li>{escape(tag)}</li>" for tag in project["tags"][locale])
     hint = project.get("demo_hint", {}).get(locale)
     hint_html = f'<p class="project-demo-hint">{escape(hint)}</p>' if hint else ""
-    return (
-        f'<article class="{classes}" data-project="{escape(project["slug"], quote=True)}">'
+    evidence = project.get("evidence", {}).get(locale)
+    evidence_label = "我做了什麼／怎麼驗證" if locale == "zh" else "What I built / how to verify"
+    evidence_html = (
+        f'<p class="project-evidence"><strong>{escape(evidence_label)}：</strong>{escape(evidence)}</p>'
+        if evidence else ""
+    )
+    media_html = (
         f'<div class="project-media"><img src="{prefix}assets/projects/{escape(project_image(project), quote=True)}" '
         f'alt="{escape(project["image_alt"][locale], quote=True)}" loading="lazy" decoding="async"></div>'
-        f'<div class="project-topline"><span class="project-number">{project["order"]:02d}</span>{badge_html}</div>'
+    )
+    topline_html = f'<div class="project-topline"><span class="project-number">{project["order"]:02d}</span>{badge_html}</div>'
+    body_html = (
         f'<h3>{escape(project["title"][locale])}</h3>'
         f'<p>{escape(project["card_description"][locale])}</p>'
-        f'{hint_html}'
+        f'{evidence_html}{hint_html}'
+    )
+    # Flagship cards (with evidence copy) lead with what was built and how to
+    # verify it; the image follows the text instead of preceding it.
+    content_html = topline_html + body_html + media_html if evidence else media_html + topline_html + body_html
+    return (
+        f'<article class="{classes}" data-project="{escape(project["slug"], quote=True)}">'
+        f'{content_html}'
         f'<ul class="tags">{tags}</ul>'
         f'<div class="project-links">{render_links(project, locale)}{render_copy_button(project, locale, site_url)}</div>'
         "</article>"
@@ -157,7 +171,7 @@ def render_selected_section(data: dict, locale: str, selected: list[dict]) -> st
     )
     return (
         '<section class="section shell" id="projects">'
-        '<div class="section-heading"><p class="section-index">03 / SELECTED WORK</p><div>'
+        '<div class="section-heading"><p class="section-index">01 / SELECTED WORK</p><div>'
         f'<h2>{escape(data["selected_title"][locale])}</h2>'
         f'<p>{escape(data["selected_heading"][locale])}</p>'
         '</div></div>'

@@ -338,13 +338,19 @@ def main() -> int:
 
     faq = next((project for project in PROJECTS if project["slug"] == "academic-faq-chatbot"), None)
     autovote = next((project for project in PROJECTS if project["slug"] == "autovote"), None)
-    if len(PROJECTS) != 9 or faq is None or faq["order"] != 4 or autovote is None or autovote["order"] != 5:
-        errors.append("Portfolio must include nine projects, with FAQ fourth and AutoVote fifth")
-    if autovote is not None and (autovote.get("repo") is not None or autovote.get("live") != "https://vote.sharegift.tw/"):
-        errors.append("AutoVote must not link its private repository")
+    credit_map = next((project for project in PROJECTS if project["slug"] == "ncku-credit-map"), None)
+    flagship = [project["slug"] for project in selected_projects(DATA)[:3]]
+    if len(PROJECTS) != 10 or faq is None or faq["order"] != 2 or autovote is None or autovote["order"] != 7:
+        errors.append("Portfolio must include ten projects, with FAQ second and AutoVote seventh")
+    if flagship != ["buoy", "academic-faq-chatbot", "shareholder-cms"]:
+        errors.append(f"flagship order must be buoy, FAQ, CMS; got {flagship}")
+    if credit_map is None or credit_map.get("live") != "https://yoya9933.page/ncku-credit-map/":
+        errors.append("credit-map must be in Selected Work with its live demo link")
+    if autovote is not None and (autovote.get("repo") is not None or autovote.get("live") is not None):
+        errors.append("AutoVote must not link its private repository or the offline portal")
     for locale, required in (
-        ("zh", ("22", "Google", "DPAPI", "新票送出維持關閉", "尚未正式實投驗收", "為什麼做這個工具？", "它能幫上什麼忙？")),
-        ("en", ("22", "Google", "DPAPI", "New-ballot submission remains disabled", "has not been validated", "Why I built it", "How it helps")),
+        ("zh", ("22", "Google", "DPAPI", "新票送出維持關閉", "尚未正式實投驗收", "為什麼做這個工具？", "它能幫上什麼忙？", "只整理既有紀錄、不送出新票", "一次授權測試", "非使用量", "HTTP 530")),
+        ("en", ("22", "Google", "DPAPI", "New-ballot submission remains disabled", "has not been validated", "Why I built it", "How it helps", "only organizes existing records", "one authorized test", "not usage volume", "HTTP 530")),
     ):
         source = ROOT / "data" / "case-studies" / f"autovote.{locale}.html"
         content = source.read_text(encoding="utf-8") if source.is_file() else ""
@@ -447,8 +453,14 @@ def main() -> int:
             errors.append(f"accessible native achievement disclosure missing from {rel}")
         if "additional-work" in home or "secondary-project" in home:
             errors.append(f"retired standalone additional-work layout remains in {rel}")
-        if "ncku-return-os" in home or "Credit Map" in home or "學分地圖" in home:
+        if "ncku-return-os" in home:
             errors.append(f"retired credit-map content remains in {rel}")
+        if not (0 <= home.find("SELECTED WORK") < home.find("ACHIEVEMENTS") < home.find("EXPERIENCE")):
+            errors.append(f"Selected Work must appear before Achievements and Experience in {rel}")
+        if "https://yoya9933.page/ncku-credit-map/" not in home:
+            errors.append(f"credit-map demo link missing from {rel}")
+        if "vote.sharegift.tw" in home:
+            errors.append(f"offline AutoVote portal must not be linked from {rel}")
         profile_src = "../assets/profile.webp" if locale == "en" else 'src="assets/profile.webp"'
         if profile_src not in home:
             errors.append(f"local profile photo missing from {rel}")
