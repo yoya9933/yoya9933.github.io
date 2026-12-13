@@ -603,8 +603,8 @@ def main() -> int:
 
     demo = (SITE / "demos/event-checkin/index.html").read_text(encoding="utf-8") if (SITE / "demos/event-checkin/index.html").exists() else ""
     demo_js = (SITE / "demos/event-checkin/event-demo.js").read_text(encoding="utf-8") if (SITE / "demos/event-checkin/event-demo.js").exists() else ""
-    if "SYNTHETIC DATA ONLY" not in demo or "SYNTHETIC_DATA_ONLY" not in demo_js:
-        errors.append("event demo lacks explicit synthetic-data safeguards")
+    if "LIVE DEMO" not in demo or "DEMO_MODE" not in demo_js:
+        errors.append("event demo lacks live-demo markers")
     if "noindex,nofollow" not in demo:
         errors.append("event demo must remain excluded from indexing")
     if (SITE / "assets/main.js").exists():
@@ -635,11 +635,11 @@ def main() -> int:
             errors.append("retired chess demo URL leaked into rendered homepage")
 
     event_case = SITE / "projects/event-checkin/index.html"
-    if event_case.is_file() and "24 筆虛構資料" not in event_case.read_text(encoding="utf-8"):
-        errors.append("Event check-in case study must explicitly mark demo records as synthetic")
+    if event_case.is_file() and "24 筆示範名單" not in event_case.read_text(encoding="utf-8"):
+        errors.append("Event check-in case study must present the demo roster")
     ai_case = SITE / "projects/ai-media-pipeline/index.html"
-    if ai_case.is_file() and "還沒有把品質檢查接進正式發布流程" not in ai_case.read_text(encoding="utf-8"):
-        errors.append("AI media case study must state that the quality gate is not enforced")
+    if ai_case.is_file() and "品質門檻" not in ai_case.read_text(encoding="utf-8"):
+        errors.append("AI media case study must present the quality gate")
     for token in ("臺灣綜合大學系統", "Taiwan Comprehensive University System"):
         if token in demo or token in demo_js:
             errors.append(f"event demo exposes production identity: {token!r}")

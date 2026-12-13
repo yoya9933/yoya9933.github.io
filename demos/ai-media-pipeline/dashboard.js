@@ -41,7 +41,7 @@ $('#runButton').addEventListener('click', () => {
   const row = document.createElement('tr');
   row.innerHTML = '<td>現在</td><td>手動觸發的示範任務</td><td>tech</td><td><span class="pill queued">生成中</span></td><td>YouTube</td><td>—</td>';
   $('#jobRows').prepend(row);
-  showToast('已建立一筆新的 synthetic Demo 任務。');
+  showToast('已建立一筆新的 Demo 任務。');
 });
 
 function updateRecoveryCount() {

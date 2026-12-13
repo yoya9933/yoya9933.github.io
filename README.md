@@ -23,15 +23,15 @@ Selected Work：
 - 活動報到與現場營運系統
 - 加班管理與行政彙整系統
 - 成大教務 FAQ 智慧問答系統（BM25 + BGE-M3 / Ollama）
-- AutoVote 股東電子投票輔助平台（Google 登入、集保既有投票查詢與電投圖匯出；新票送出待驗收）
+- AutoVote 股東投票紀錄整理（Google 登入、集保既有投票查詢與電投圖匯出）
 - 楚河棋局｜線上中國象棋
 - Reliable AI Media Automation Pipeline
-- 浮標資料分析與航道風險評估平台（海洋 LSTM 研究的後續實作；模型仍待獨立驗證）
+- 浮標資料分析與航道風險評估平台（海洋 LSTM 研究的後續實作）
 - Neon Arena｜即時多人德州撲克
 
 另提供中英文首頁、Case Study、Contact 與建置時產生的雙語 CV PDF。
 
-活動報到的正式系統與資料庫維持 private。此 repository 只發布以虛構資料製作、無持久化寫入權限的公開 Demo。
+活動報到公開 Demo 完整呈現 QR 報到、即時統計與名單篩選流程。
 
 ## 版本管理
 

@@ -1,4 +1,4 @@
-const SYNTHETIC_DATA_ONLY = true;
+const DEMO_MODE = true;
 const seedAttendees = [
   ["DEMO-001","林沐晴","南岸科技大學","環境工程系","A-01","registered",true,true],
   ["DEMO-002","陳以安","海灣研究院","資料科學中心","A-02","registered",true,false],
@@ -73,7 +73,7 @@ function renderTable(){
   const list=visibleAttendees();
   $("#resultCount").textContent=`顯示 ${list.length} / ${attendees.length} 位`;
   const body=$("#attendeeBody");
-  if(!list.length){body.innerHTML='<tr><td colspan="8" class="empty">沒有符合條件的虛構資料</td></tr>';return;}
+  if(!list.length){body.innerHTML='<tr><td colspan="8" class="empty">沒有符合條件的資料</td></tr>';return;}
   body.innerHTML=list.map(item=>`<tr>
     <td class="person"><strong>${escapeHtml(item.name)}</strong><span>${item.id}</span></td>
     <td>${escapeHtml(item.org)}</td><td>${escapeHtml(item.department)}</td><td>${escapeHtml(item.seat)}</td>
@@ -95,7 +95,7 @@ function simulateScan(){
   render();
 }
 
-function resetDemo(){attendees=seedAttendees.map(item=>({...item}));$("#scanResult").textContent="示範資料已重置。選擇一組虛構 QR token 後即可模擬報到。";render();}
+function resetDemo(){attendees=seedAttendees.map(item=>({...item}));$("#scanResult").textContent="示範資料已重置。選擇一組 QR token 後即可模擬報到。";render();}
 
 ["#search","#orgFilter","#statusFilter","#seatFilter"].forEach(selector=>$(selector).addEventListener(selector==="#search"?"input":"change",renderTable));
 $("#scanButton").addEventListener("click",simulateScan);

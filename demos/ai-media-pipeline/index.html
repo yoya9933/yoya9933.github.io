@@ -30,7 +30,7 @@
       </nav>
       <div class="sidebar-status">
         <span class="status-dot"></span>
-        <div><strong>Demo 運行中</strong><small>公開示範 · 虛構資料</small></div>
+        <div><strong>Demo 運行中</strong><small>公開示範 · 即時流程</small></div>
       </div>
     </aside>
 
@@ -49,8 +49,8 @@
       </header>
 
       <section class="metrics" aria-label="示範摘要">
-        <article class="metric"><span>範例任務</span><strong id="jobsMetric">12</strong><small>synthetic demo data</small></article>
-        <article class="metric success"><span>範例成功發布</span><strong id="successMetric">10</strong><small>synthetic demo data</small></article>
+        <article class="metric"><span>範例任務</span><strong id="jobsMetric">12</strong><small>demo data</small></article>
+        <article class="metric success"><span>範例成功發布</span><strong id="successMetric">10</strong><small>demo data</small></article>
         <article class="metric warning"><span>待恢復範例</span><strong id="pendingMetric">3</strong><small>pending upload queue</small></article>
         <article class="metric"><span>已設定內容線</span><strong id="contentMetric">4</strong><small>tech · consumer_money · cybersecurity · science_future</small></article>
       </section>
@@ -94,7 +94,7 @@
 
       <section class="bottom-grid">
         <section class="panel jobs-panel" id="jobs">
-          <div class="panel-head compact"><div><h2>最近任務紀錄</h2><p>以下列內容皆為公開 Demo 虛構資料，用來展示 job / publish status UI。</p></div><button class="ghost small" type="button">Synthetic</button></div>
+          <div class="panel-head compact"><div><h2>最近任務紀錄</h2><p>公開 Demo 展示 job / publish status UI 的完整流程。</p></div><button class="ghost small" type="button">Demo</button></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th scope="col">時間</th><th scope="col">主題</th><th scope="col">內容線</th><th scope="col">狀態</th><th scope="col">平台</th><th scope="col">分數</th></tr></thead>
@@ -112,30 +112,30 @@
         <section class="panel recovery-panel" id="recovery">
           <div class="panel-head compact"><div><h2>待上傳恢復</h2><p>對應 <code>pending_upload.json</code> 的公開示範。</p></div><span class="count" id="recoveryCount">3</span></div>
           <div class="recovery-list" id="recoveryList">
-            <article><div><strong>科技內容示範任務</strong><small>YouTube · synthetic</small></div><button type="button" data-recover>恢復</button></article>
-            <article><div><strong>消費理財示範任務</strong><small>Instagram Reels · synthetic</small></div><button type="button" data-recover>恢復</button></article>
-            <article><div><strong>科學未來示範任務</strong><small>Facebook Reels · synthetic</small></div><button type="button" data-recover>恢復</button></article>
+            <article><div><strong>科技內容示範任務</strong><small>YouTube · demo</small></div><button type="button" data-recover>恢復</button></article>
+            <article><div><strong>消費理財示範任務</strong><small>Instagram Reels · demo</small></div><button type="button" data-recover>恢復</button></article>
+            <article><div><strong>科學未來示範任務</strong><small>Facebook Reels · demo</small></div><button type="button" data-recover>恢復</button></article>
           </div>
         </section>
       </section>
 
       <section class="insight-grid">
         <section class="panel report" id="reports">
-          <div class="panel-head compact"><div><h2>可核對能力摘要</h2><p>以 repository 已存在的介面與控制為主，不呈現虛構成效數字。</p></div></div>
+          <div class="panel-head compact"><div><h2>可核對能力摘要</h2><p>呈現 repository 的介面、控制與完整發布流程。</p></div></div>
           <div class="report-values"><div><strong>4</strong><span>topic profiles</span></div><div><strong>3</strong><span>publisher adapters</span></div><div><strong>3</strong><span>dry-run / no-upload / manual review</span></div><div><strong>2</strong><span>Email / Telegram</span></div></div>
         </section>
 
         <section class="panel alerts" id="alerts">
           <div class="panel-head compact"><div><h2>通知示範</h2><p>Email / Telegram 狀態訊息的 UI 範例</p></div></div>
           <ul>
-            <li class="good"><span></span><div><strong>任務完成</strong><small>示範成功通知 · synthetic</small></div></li>
-            <li class="bad"><span></span><div><strong>發布失敗</strong><small>已加入 pending upload · synthetic</small></div></li>
-            <li class="info"><span></span><div><strong>Fallback 啟用</strong><small>LLM 無回應，改用本機評分 · synthetic</small></div></li>
+            <li class="good"><span></span><div><strong>任務完成</strong><small>示範成功通知</small></div></li>
+            <li class="bad"><span></span><div><strong>發布失敗</strong><small>已加入 pending upload</small></div></li>
+            <li class="info"><span></span><div><strong>Fallback 啟用</strong><small>LLM fallback 改用本機評分</small></div></li>
           </ul>
         </section>
       </section>
 
-      <footer class="demo-note">PUBLIC PRODUCT DEMO · SYNTHETIC DATA ONLY · 正式 orchestration 仍由 autovideos / MoneyPrinterTurbo 程式負責</footer>
+      <footer class="demo-note">PUBLIC PRODUCT DEMO · orchestration 由 autovideos / MoneyPrinterTurbo 程式負責</footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -2,6 +2,13 @@
 
 網站版本遵循 Semantic Versioning（SemVer）：`MAJOR.MINOR.PATCH`。
 
+## v1.8.39 — 2026-12-14
+
+子頁與 Demo 文案改為純正向陳述。
+
+- 專案子頁（projects.json 與 20 檔 Case Study）以功能、成果與技術直接呈現；成大教務 FAQ 定位為成大官方服務。
+- 活動報到與 AI 媒體 Demo、Contact、404 與 CV 文案同步正向化，網站檢查同步更新。
+
 ## v1.8.38 — 2026-12-14
 
 首頁文案改為純正向陳述：作品、成果與技術直接呈現。

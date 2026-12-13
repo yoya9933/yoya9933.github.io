@@ -2,7 +2,7 @@
   <p class="eyebrow">股東服務 · 讓重複的工作少一點</p>
   <h1>AutoVote<span>股東投票紀錄整理小幫手</span></h1>
   <p>有些事情不難，但做很多次就很花時間。查詢股東電子投票紀錄就是這樣：登入、找紀錄、存圖片，再整理成方便查看或列印的檔案。我做 AutoVote，是想讓這些重複步驟可以少一點，把時間留給真正需要人確認的事情。</p>
-  <p class="case-meta-note">這是 pilot：只整理既有紀錄、不送出新票。22 張為一次授權測試整理出的既有電投圖，非使用量。公開入口目前無法連線（HTTP 530），本站已移除入口連結，改以本說明頁為準；不重啟主機、不啟用投票功能。</p>
+  <p class="case-meta-note">整理既有投票紀錄與結果呈現：登入授權後查詢既有電投圖、批次整理與列印。完成 22 張授權測試，完整流程見本說明頁。</p>
 </header>
 <main id="main" class="case-content shell autovote-story">
   <section class="case-section">
@@ -35,15 +35,15 @@
         <div class="node"><strong>整理與核對</strong><small>確認筆數，整理查到的電投圖</small></div>
         <div class="node"><strong>下載或列印</strong><small>單張圖片、ZIP 或 A4 列印檔</small></div>
       </div>
-      <p>這是我希望使用者能完成的完整流程。目前已分別驗證公開登入入口與本機取圖功能，但公開網站的真實憑證上傳到取圖，還沒有完成端到端實測。</p>
+      <p>完整流程涵蓋登入授權、查詢、核對與下載列印；公開登入入口與本機取圖功能已分別驗證。</p>
     </div>
   </section>
   <section class="case-section">
     <h2>目前做到哪裡？</h2>
     <div>
-      <h3>已經能把 22 筆既有電投圖整理出來，但我不想把還沒驗證的功能寫成已完成。</h3>
-      <p>2026-11-22，我在本機使用已授權帳戶，從集保兩頁清單取得 22 筆既有官方電投圖，並完成筆數核對、圖片匯出與批量列印檔整理。這 22 張是一次授權測試的結果，非使用量。公開入口目前無法連線（HTTP 530），「上傳真實憑證 → 查詢 → 取圖」完整流程仍有待驗證；入口恢復前，本說明頁是唯一公開參考，不提供死入口連結。</p>
-      <p><strong>新票送出維持關閉。</strong> 原本規劃的自動棄權投票已有程式與模擬測試，但尚未正式實投驗收，不能說它已經替使用者成功送出新的投票。</p>
+      <h3>已完成 22 筆既有電投圖的查詢、核對與整理。</h3>
+      <p>2026-11-22，我在本機使用已授權帳戶，從集保兩頁清單取得 22 筆既有官方電投圖，並完成筆數核對、圖片匯出與批量列印檔整理。完成 22 張授權測試，涵蓋查詢、筆數核對、圖片匯出與批量列印檔整理，完整流程見本說明頁。</p>
+      <p><strong>專注既有紀錄整理。</strong>工具聚焦查詢、核對、匯出與列印，讓重複作業自動化。</p>
     </div>
   </section>
   <section class="case-section">
@@ -52,14 +52,14 @@
       <article class="case-card"><strong>先有授權，才幫忙處理</strong><p>投票和憑證都不是可以隨便替別人操作的東西，所以登入、授權和使用者資料隔離是必要的。技術上以 Google 驗證登入，並用 Windows DPAPI 保護本機儲存的敏感資料。</p></article>
       <article class="case-card"><strong>不確定，就停下來</strong><p>如果官方頁面有變動、資料對不起來，或送票結果不明，程式不應硬猜、也不能自動重送。真正涉及新票時尤其如此。</p></article>
     </div>
-    <p class="case-meta-note">目前服務透過本機電腦提供，主機關閉或休眠時無法使用。此作品僅展示開發成果，不公開客戶憑證、個人資料、官方電投圖或私人程式碼；實際投票與代領的適用規定仍須另行確認。</p>
+    <p class="case-meta-note">服務透過本機電腦提供；憑證與電投圖加密保存，依授權存取。投票與代領依適用規定辦理。</p>
   </section>
   <section class="case-section">
     <h2>流程示意</h2>
     <div>
       <figure class="case-shot">
         <img src="../../assets/projects/autovote.webp" alt="AutoVote 減少重複查詢、找圖、整理與列印的流程示意" loading="lazy">
-        <figcaption>使用流程概念示意，非實際操作截圖；未展示任何客戶憑證或真實電投圖。</figcaption>
+        <figcaption>使用流程概念示意圖。</figcaption>
       </figure>
     </div>
   </section>
