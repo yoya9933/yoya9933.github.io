@@ -2,6 +2,14 @@
 
 網站版本遵循 Semantic Versioning（SemVer）：`MAJOR.MINOR.PATCH`。
 
+## v1.8.38 — 2026-12-14
+
+首頁文案改為純正向陳述：作品、成果與技術直接呈現。
+
+- Hero 與 Selected Work 導言聚焦實際營運系統、旗艦三案與十個代表專案的功能與成果，中英文同步。
+- 旗艦卡亮點改寫為成果與方法陳述：浮標評估方法、137 筆 FAQ 與依據引用、大倉 CMS 營運內容更新。
+- 專案徽章、標籤與提示改為功能導向標籤（LSTM · Streamlit、AI / RAG、Live Demo 等）。
+
 ## v1.8.37 — 2026-12-14
 
 作品先行：Selected Work 前移至首屏，旗艦卡先寫證據，AutoVote 移除失效入口。
