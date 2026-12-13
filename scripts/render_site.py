@@ -135,7 +135,7 @@ def render_selected_card(project: dict, locale: str, site_url: str) -> str:
     hint = project.get("demo_hint", {}).get(locale)
     hint_html = f'<p class="project-demo-hint">{escape(hint)}</p>' if hint else ""
     evidence = project.get("evidence", {}).get(locale)
-    evidence_label = "我做了什麼／怎麼驗證" if locale == "zh" else "What I built / how to verify"
+    evidence_label = "作品亮點" if locale == "zh" else "Highlights"
     evidence_html = (
         f'<p class="project-evidence"><strong>{escape(evidence_label)}：</strong>{escape(evidence)}</p>'
         if evidence else ""
