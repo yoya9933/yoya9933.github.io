@@ -349,8 +349,8 @@ def main() -> int:
     if autovote is not None and (autovote.get("repo") is not None or autovote.get("live") is not None):
         errors.append("AutoVote must not link its private repository or the offline portal")
     for locale, required in (
-        ("zh", ("22", "Google", "DPAPI", "新票送出維持關閉", "尚未正式實投驗收", "為什麼做這個工具？", "它能幫上什麼忙？", "只整理既有紀錄、不送出新票", "一次授權測試", "非使用量", "HTTP 530")),
-        ("en", ("22", "Google", "DPAPI", "New-ballot submission remains disabled", "has not been validated", "Why I built it", "How it helps", "only organizes existing records", "one authorized test", "not usage volume", "HTTP 530")),
+        ("zh", ("22", "Google", "DPAPI", "新票提交維持關閉", "模擬測試", "為什麼做這個工具？", "它能幫上什麼忙？", "整理既有投票紀錄", "一次授權測試", "端到端測試待完成", "HTTP 530")),
+        ("en", ("22", "Google", "DPAPI", "New-ballot submission stays disabled", "tested in simulation", "Why I built it", "How it helps", "organizes existing voting records", "one authorized local test", "end-to-end testing", "HTTP 530")),
     ):
         source = ROOT / "data" / "case-studies" / f"autovote.{locale}.html"
         content = source.read_text(encoding="utf-8") if source.is_file() else ""

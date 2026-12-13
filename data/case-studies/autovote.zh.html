@@ -2,7 +2,7 @@
   <p class="eyebrow">股東服務 · 讓重複的工作少一點</p>
   <h1>AutoVote<span>股東投票紀錄整理小幫手</span></h1>
   <p>有些事情不難，但做很多次就很花時間。查詢股東電子投票紀錄就是這樣：登入、找紀錄、存圖片，再整理成方便查看或列印的檔案。我做 AutoVote，是想讓這些重複步驟可以少一點，把時間留給真正需要人確認的事情。</p>
-  <p class="case-meta-note">這是 pilot：只整理既有紀錄、不送出新票。22 張為一次授權測試整理出的既有電投圖，非使用量。公開入口目前無法連線（HTTP 530），本站已移除入口連結，改以本說明頁為準；不重啟主機、不啟用投票功能。</p>
+  <p class="case-meta-note">試行版整理既有投票紀錄；新票提交維持關閉。公開 Demo 暫停（HTTP 530）。</p>
 </header>
 <main id="main" class="case-content shell autovote-story">
   <section class="case-section">
@@ -10,7 +10,7 @@
     <div>
       <h3>我想解決的，是一件很瑣碎、卻很常重複的事。</h3>
       <p>在股東紀念品相關作業中，有時需要查閱電子投票紀錄，或把電投圖整理成方便核對與列印的形式。原本得一筆筆登入官方網站，找到對應的公司和會議、儲存圖片，再自己整理順序。如果同時有多筆紀錄，光是反覆找圖與排版就會花掉不少時間，也容易漏看不同頁面的資料。</p>
-      <p>所以我想試著把這段流程做成工具。不是替股東決定投什麼票，而是把查詢、整理和輸出資料這些可以自動化的雜事交給程式處理。</p>
+      <p>我把查詢、整理和輸出電投圖的重複步驟做成一個工具。</p>
     </div>
   </section>
   <section class="case-section">
@@ -41,25 +41,25 @@
   <section class="case-section">
     <h2>目前做到哪裡？</h2>
     <div>
-      <h3>已經能把 22 筆既有電投圖整理出來，但我不想把還沒驗證的功能寫成已完成。</h3>
-      <p>2026-11-22，我在本機使用已授權帳戶，從集保兩頁清單取得 22 筆既有官方電投圖，並完成筆數核對、圖片匯出與批量列印檔整理。這 22 張是一次授權測試的結果，非使用量。公開入口目前無法連線（HTTP 530），「上傳真實憑證 → 查詢 → 取圖」完整流程仍有待驗證；入口恢復前，本說明頁是唯一公開參考，不提供死入口連結。</p>
-      <p><strong>新票送出維持關閉。</strong> 原本規劃的自動棄權投票已有程式與模擬測試，但尚未正式實投驗收，不能說它已經替使用者成功送出新的投票。</p>
+      <h3>一次授權測試整理了 22 張既有電投圖。</h3>
+      <p>2026-11-22，我用已授權帳戶在本機從集保兩頁清單取得 22 張既有官方電投圖，核對筆數後匯出圖片並整理列印檔。公開端從憑證上傳到取圖的端到端測試待完成。</p>
+      <p><strong>新票提交維持關閉。</strong> 自動棄權功能目前只完成模擬測試。</p>
     </div>
   </section>
   <section class="case-section">
     <h2>做這個工具時，我特別在意的事</h2>
     <div class="case-grid">
-      <article class="case-card"><strong>先有授權，才幫忙處理</strong><p>投票和憑證都不是可以隨便替別人操作的東西，所以登入、授權和使用者資料隔離是必要的。技術上以 Google 驗證登入，並用 Windows DPAPI 保護本機儲存的敏感資料。</p></article>
-      <article class="case-card"><strong>不確定，就停下來</strong><p>如果官方頁面有變動、資料對不起來，或送票結果不明，程式不應硬猜、也不能自動重送。真正涉及新票時尤其如此。</p></article>
+      <article class="case-card"><strong>先有授權，才幫忙處理</strong><p>使用者透過 Google 登入並授權操作；本機敏感資料由 Windows DPAPI 保護。</p></article>
+      <article class="case-card"><strong>不確定，就停下來</strong><p>頁面變動、資料不一致或結果未確認時，應停止自動操作並交由使用者核對。</p></article>
     </div>
-    <p class="case-meta-note">目前服務透過本機電腦提供，主機關閉或休眠時無法使用。此作品僅展示開發成果，不公開客戶憑證、個人資料、官方電投圖或私人程式碼；實際投票與代領的適用規定仍須另行確認。</p>
+    <p class="case-meta-note">服務由本機電腦提供，主機需保持上線。作品頁只展示流程與測試摘要；實際投票與代領依適用規定辦理。</p>
   </section>
   <section class="case-section">
     <h2>流程示意</h2>
     <div>
       <figure class="case-shot">
         <img src="../../assets/projects/autovote.webp" alt="AutoVote 減少重複查詢、找圖、整理與列印的流程示意" loading="lazy">
-        <figcaption>使用流程概念示意，非實際操作截圖；未展示任何客戶憑證或真實電投圖。</figcaption>
+        <figcaption>電投圖整理流程示意。</figcaption>
       </figure>
     </div>
   </section>

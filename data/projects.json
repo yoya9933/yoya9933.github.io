@@ -5,8 +5,8 @@
     "en": "Start with the work, then the stack."
   },
   "selected_heading": {
-    "zh": "十個代表專案：先看三個旗艦（浮標 V2 prototype、成大教務 FAQ、大倉 CMS 實際營運）。「真正有人用」僅指大倉 CMS、活動報到、加班管理三案；其餘標示為 prototype、pilot 或個人專案。",
-    "en": "Ten projects, led by three flagships (Buoy V2 prototype, NCKU Academic FAQ, and the 大倉代領 CMS in production). “Actually in use” means only the CMS, event check-in, and overtime systems; the rest are labelled prototype, pilot, or personal projects."
+    "zh": "十個專案，從海象分析、校務問答到商業網站與營運工具。",
+    "en": "Ten projects spanning ocean data, academic Q&A, business websites, and operations tools."
   },
   "projects": [
     {
@@ -19,8 +19,8 @@
         "en": "Buoy Analytics & Navigation Risk Platform"
       },
       "card_description": {
-        "zh": "我做了什麼：延續 2025 NODASS 海洋大數據競賽實作，整理浮標觀測、處理缺值、繪製 LSTM 預測圖表，並依波高與風速提醒風險。這是 prototype，公開展示使用合成／測試資料。",
-        "en": "What I built: a prototype extending the 2025 NODASS Ocean Big Data work — buoy-data cleaning, missing-value handling, LSTM forecast charts, and wave/wind risk flags. The public showcase uses synthetic/test data."
+        "zh": "整理浮標觀測與缺值，繪製 LSTM 預測，並依波高與風速標記風險。",
+        "en": "Built buoy-data cleaning, LSTM forecast charts, and wave and wind risk flags."
       },
       "tags": {
         "zh": [
@@ -74,8 +74,8 @@
         }
       },
       "evidence": {
-        "zh": "怎麼驗證：公開 repo（Buoy-data-analysis-V2）與 Case Study 內的原始 Streamlit 執行畫面可核對；畫面資料為合成／測試資料，訓練／驗證指標不當作真實成效，模型仍待獨立測試驗證。",
-        "en": "How to verify: the public Buoy-data-analysis-V2 repo and the original Streamlit runtime capture in the case study. The capture uses synthetic/test data; training/validation metrics are not real-world performance, and independent testing is still pending."
+        "zh": "公開程式碼與 Streamlit 實際執行畫面。展示採合成／測試資料；真實測站的獨立回測待完成。",
+        "en": "Public source code and a Streamlit runtime capture using synthetic/test data. Independent testing on real station data remains a next step."
       }
     },
     {
@@ -88,8 +88,8 @@
         "en": "NCKU Academic FAQ Assistant"
       },
       "card_description": {
-        "zh": "我做了什麼：整合成大五個教務相關單位的 FAQ 做成可檢索問答工具，BM25 與 BGE-M3 混合檢索找依據，本地 Ollama 生成附參考條目的回答；查無依據時拒答。個人開發的 prototype，非成大官方服務。",
-        "en": "What I built: a personal prototype FAQ assistant over five NCKU academic offices — BM25 + BGE-M3 hybrid retrieval, local Ollama generation with source references, and abstention when evidence is missing. Not an official NCKU service."
+        "zh": "整合成大五個教務單位的 137 筆 FAQ。用 BM25 與 BGE-M3 找依據，由 Ollama 生成附來源的回答，依據不足時拒答。",
+        "en": "Built an assistant over 137 FAQs from five NCKU offices. It combines BM25 and BGE-M3, cites sources in Ollama-generated answers, and abstains when evidence is insufficient."
       },
       "tags": {
         "zh": [
@@ -132,8 +132,8 @@
           "en": "FAQ · hybrid retrieval · evidence · abstention"
         },
         "status": {
-          "zh": "Prototype · 個人開發的教務問答工具（非官方服務）",
-          "en": "Prototype · independent academic FAQ tool (not an official service)"
+          "zh": "個人開發的教務問答原型",
+          "en": "Independently developed academic FAQ prototype"
         },
         "stack": "Java 21 · Spring Boot 3 · LangChain4j · Ollama"
       },
@@ -152,8 +152,8 @@
         }
       },
       "evidence": {
-        "zh": "怎麼驗證：Case Study 列明架構、檢索降級與拒答設計可核對；137 筆是 FAQ 資料量，不是回答準確率，本站不宣稱準確率數字。",
-        "en": "How to verify: the case study documents the architecture, retrieval fallback, and abstention design. 137 is the number of FAQ entries — data volume, not answer accuracy; no accuracy figure is claimed."
+        "zh": "案例頁收錄系統架構、檢索備援與拒答流程。",
+        "en": "The case study documents the architecture, retrieval fallback, and abstention flow."
       }
     },
     {
@@ -166,8 +166,8 @@
         "en": "Shareholder Gift Service & CMS Platform"
       },
       "card_description": {
-        "zh": "我做了什麼：為大倉代領做實際營運中的服務網站與 CMS——公開商品／公告頁、Supabase 認證、PostgreSQL 與雲端圖片儲存，管理者可自行更新內容。",
-        "en": "What I built: the production service site and CMS for 大倉代領 — public product/announcement pages, Supabase auth, PostgreSQL, and cloud image storage, so the operator can update content directly."
+        "zh": "為大倉代領開發正式營運網站與 CMS。管理者可自行更新商品、公告和圖片。",
+        "en": "Built the production site and CMS for 大倉代領 so staff can update products, announcements, and images."
       },
       "tags": {
         "zh": [
@@ -243,8 +243,8 @@
         "en": "Browse live products and announcements; the admin CMS is not open for public testing."
       },
       "evidence": {
-        "zh": "怎麼驗證：正式網站 sharegift.tw 可直接瀏覽商品與公告（實際營運中）；管理後台不開放公開試用，本站不引用未量測的營運數字。",
-        "en": "How to verify: the live site sharegift.tw is in production and publicly browsable; the admin CMS is not open for public testing, and no unmeasured operating figures are claimed."
+        "zh": "正式網站可瀏覽商品與公告；CMS 供營運團隊使用。",
+        "en": "The live site shows products and announcements; the operations team uses the CMS."
       }
     },
     {
@@ -406,8 +406,8 @@
         "en": "A personal prototype that puts NCKU Hydraulic & Ocean Engineering (class of 114) graduation rules, prerequisites, timetable-conflict checks, course planning, and GPA simulation into one local tool."
       },
       "evidence": {
-        "zh": "怎麼驗證：公開 demo 可直接開啟操作（yoya9933.page/ncku-credit-map/）；屬 prototype，正式畢業規定仍以校方公告為準。",
-        "en": "How to verify: open the live demo at yoya9933.page/ncku-credit-map/. It is a prototype; official graduation rules remain governed by university announcements."
+        "zh": "公開 Demo 可操作；正式學分認定依成大公告與系辦審核。",
+        "en": "Try the public demo. Official credit decisions follow NCKU rules and departmental review."
       },
       "tags": {
         "zh": [
@@ -488,8 +488,8 @@
         "en": "AutoVote | Shareholder Voting Record Assistant"
       },
       "card_description": {
-        "zh": "Pilot：只整理既有紀錄、不送出新票。22 張為一次授權測試整理出的既有電投圖，非使用量。公開入口目前無法連線（HTTP 530），已移除入口連結，改以本說明頁為準；不重啟主機、不啟用投票功能。",
-        "en": "Pilot: it only organizes existing records and does not submit new ballots. The 22 receipts came from one authorized test, not usage volume. The public portal is currently unreachable (HTTP 530), so the entry link is removed and this case study is the reference; the host is not restarted and voting stays off."
+        "zh": "查詢既有股東投票紀錄，整理電投圖並批次列印。一次本機授權測試整理了 22 張。",
+        "en": "Looks up existing voting records, organizes receipts, and prepares batch print files. One authorized local test processed 22 receipts."
       },
       "tags": {
         "zh": [
@@ -532,21 +532,21 @@
           "en": "Existing-record lookup · receipt organization · batch printing"
         },
         "status": {
-          "zh": "Pilot · 公開入口目前無法連線（HTTP 530）· 只整理既有紀錄、不送出新票",
-          "en": "Pilot · public portal unreachable (HTTP 530) · existing records only, no new ballots"
+          "zh": "試行版 · 整理既有紀錄 · 新票提交關閉",
+          "en": "Pilot · existing records · ballot submission disabled"
         },
         "stack": "Python · FastAPI · Playwright · SQLite · Windows DPAPI"
       },
       "case_page": {
         "zh": {
           "title": "AutoVote｜股東投票紀錄整理小幫手｜Yu Case Study",
-          "description": "AutoVote pilot：只整理既有投票紀錄、不送出新票；22 張為一次授權測試、非使用量；公開入口目前無法連線，改以說明頁為準。",
+          "description": "AutoVote 試行版：查詢既有投票紀錄、整理電投圖與批次列印。一次本機授權測試整理了 22 張。",
           "og_title": "AutoVote｜把股東電投圖整理變簡單｜Yu",
           "og_description": "從重複登入、找圖到批次整理列印：我為什麼做 AutoVote，以及它目前做到哪裡。"
         },
         "en": {
           "title": "AutoVote | Shareholder Voting Record Assistant | Yu Case Study",
-          "description": "AutoVote pilot: organizes existing voting records only and submits no new ballots; 22 receipts were one authorized test, not usage; the public portal is currently unreachable.",
+          "description": "AutoVote pilot for existing voting records, receipt organization and batch printing. One authorized local test processed 22 receipts.",
           "og_title": "AutoVote | Make Voting Receipts Easier to Organize | Yu",
           "og_description": "Why I built AutoVote, what it helps with, and the current limits of its voting-receipt workflow."
         }
@@ -635,8 +635,8 @@
         "en": "Reliable AI Media Automation Pipeline"
       },
       "card_description": {
-        "zh": "設計並實作 AI 內容自動化流程，整合選題、內容生成、發布與任務追蹤，降低重複性人工操作，提升多主題、多平台內容產製與管理效率。",
-        "en": "Designed and built an AI content automation workflow that connects topic selection, content generation, publishing and task tracking to reduce repetitive manual work and improve multi-topic, multi-platform content operations."
+        "zh": "把 RSS 選題、短片生成、多平台發布、失敗重試與任務紀錄串成一套工作流。",
+        "en": "Connected RSS topic selection, short-video generation, publishing adapters, retries, and task logs in one workflow."
       },
       "tags": {
         "zh": [
