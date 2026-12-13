@@ -1257,41 +1257,39 @@ body.reveal-ready .reveal.is-visible { opacity: 1; transform: none; }
   }
 }
 
-/* Keep the complete desktop record; on smaller screens show a short list first. */
-.achievements-mobile { display: none; }
+/* Featured achievements stay visible on every viewport; the rest fold away. */
+.achievements-more { margin-top: 18px; }
+.achievements-more summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--accent-strong);
+  font-weight: 750;
+  cursor: pointer;
+}
+.achievements-more summary::after {
+  content: "+";
+  font-size: 22px;
+  line-height: 1;
+}
+.achievements-more[open] summary::after { content: "−"; }
+.achievements-more summary::-webkit-details-marker { display: none; }
+.achievements-more summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.achievements-more-content { padding-top: 22px; }
+.achievements-more-content .achievement-group + .achievement-group { margin-top: 24px; }
 
 @media (max-width: 900px) {
   #highlights, #experience, #projects, #skills, #contact { scroll-margin-top: 88px; }
-  .achievements-desktop { display: none; }
-  .achievements-mobile { display: block; }
   .achievements-more { margin-top: 14px; }
-  .achievements-more summary {
-    display: flex;
-    min-height: 48px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 11px 16px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: #fff;
-    color: var(--accent-strong);
-    font-weight: 750;
-    cursor: pointer;
-  }
-  .achievements-more summary::after {
-    content: "+";
-    font-size: 22px;
-    line-height: 1;
-  }
-  .achievements-more[open] summary::after { content: "−"; }
-  .achievements-more summary::-webkit-details-marker { display: none; }
-  .achievements-more summary:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
-  }
-  .achievements-more-content { padding-top: 22px; }
-  .achievements-more-content .achievement-group + .achievement-group { margin-top: 24px; }
   .achievement-group > h3 { font-size: 16px; }
 }
 
@@ -1486,7 +1484,7 @@ body.reveal-ready .reveal.is-visible { opacity: 1; transform: none; }
 }
 
 /* Native mobile controls get brief feedback, without adding script-driven motion. */
-@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   @keyframes menu-enter {
     from { opacity: 0; transform: translateY(-6px); }
     to { opacity: 1; transform: none; }
