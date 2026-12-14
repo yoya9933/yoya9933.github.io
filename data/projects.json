@@ -5,8 +5,8 @@
     "en": "Start with the work, then the stack."
   },
   "selected_heading": {
-    "zh": "十個代表專案，旗艦三案領銜：浮標資料分析 V2、成大教務 FAQ 智慧問答、大倉代領 CMS 實際營運；另有活動報到、加班管理、學分地圖與多人遊戲等作品。",
-    "en": "Ten projects, led by three flagships: Buoy Analytics V2, the NCKU Academic FAQ Assistant, and the 大倉代領 CMS in production — plus event check-in, overtime management, a credit planner, and multiplayer games."
+    "zh": "十一個代表專案，旗艦三案領銜：浮標資料分析 V2、成大教務 FAQ 智慧問答、大倉代領 CMS 實際營運；另有活動報到、加班管理、學分地圖與多人遊戲等作品。",
+    "en": "Eleven projects, led by three flagships: Buoy Analytics V2, the NCKU Academic FAQ Assistant, and the 大倉代領 CMS in production — plus event check-in, overtime management, a credit planner, and multiplayer games."
   },
   "projects": [
     {
@@ -778,6 +778,88 @@
       "demo_hint": {
         "zh": "建立房間並分享六位數房號，邀朋友一起開局，籌碼為遊戲內虛擬籌碼。",
         "en": "Create a room, share its six-digit code, and start a game with friends using in-game virtual chips."
+      }
+    },
+    {
+      "slug": "taiwan-mahjong-online",
+      "order": 11,
+      "featured": false,
+      "badge": "LIVE · MULTIPLAYER",
+      "title": {
+        "zh": "雀華 · 台灣十六張麻將",
+        "en": "QueHua | Taiwan 16-Tile Mahjong Online"
+      },
+      "card_description": {
+        "zh": "2.5D 日系動漫風格線上台灣十六張麻將，結合 PixiJS v8、React 與 Cloudflare Workers & Durable Objects，支援 4 人即時對局、AI 補位、嚦咕嚦咕與牌譜回放。",
+        "en": "A 2.5D anime-styled online Taiwan 16-tile Mahjong game built with PixiJS v8, React, and Cloudflare Workers & Durable Objects, supporting 4-player rooms, AI bots, Liguligu rules, and full hand replay."
+      },
+      "tags": {
+        "zh": [
+          "PixiJS v8 · 2.5D",
+          "台灣十六張 · 嚦咕嚦咕",
+          "Durable Objects + 牌譜回放"
+        ],
+        "en": [
+          "PixiJS v8 · 2.5D",
+          "16-tile · Liguligu",
+          "Durable Objects + Replay"
+        ]
+      },
+      "image_alt": {
+        "zh": "雀華台灣十六張麻將牌桌預覽",
+        "en": "QueHua Taiwan 16-Tile Mahjong table preview"
+      },
+      "media": {
+        "type": "svg_render",
+        "source": "assets/projects/taiwan-mahjong-online.svg",
+        "width": 1440,
+        "height": 900,
+        "quality": 85
+      },
+      "case_visual": {
+        "caption": {
+          "zh": "雀華 · 台灣十六張麻將 2.5D 線上牌桌系統示意。",
+          "en": "QueHua Taiwan 16-Tile Mahjong 2.5D table system overview."
+        }
+      },
+      "repo": "https://github.com/yoya9933/taiwan-mahjong-online",
+      "live": "https://yoya9933.github.io/taiwan-mahjong-online/",
+      "live_label": {
+        "zh": "可直接體驗 ↗",
+        "en": "Try It Now ↗"
+      },
+      "case_facts": {
+        "role": {
+          "zh": "全端即時多人遊戲開發",
+          "en": "Full-stack real-time multiplayer game development"
+        },
+        "scope": {
+          "zh": "十六張規則 · PixiJS 2.5D · Durable Objects · 牌譜回放",
+          "en": "16-tile rules · PixiJS 2.5D · Durable Objects · hand replay"
+        },
+        "status": {
+          "zh": "個人專案 · 已上線可玩",
+          "en": "Personal project · live"
+        },
+        "stack": "TypeScript · PixiJS v8 · React · Cloudflare Workers & Durable Objects"
+      },
+      "case_page": {
+        "zh": {
+          "title": "雀華 · 台灣十六張麻將｜Yu Case Study",
+          "description": "2.5D 日系動漫風格線上台灣十六張麻將：PixiJS v8、React、Cloudflare Workers & Durable Objects、嚦咕嚦咕與牌譜回放。",
+          "og_title": "雀華 · 台灣十六張麻將｜Yu",
+          "og_description": "以 PixiJS v8 與 Cloudflare Durable Objects 打造的 2.5D 線上台灣十六張麻將，支援即時連線與牌譜回放。"
+        },
+        "en": {
+          "title": "QueHua | Taiwan 16-Tile Mahjong Online | Yu Case Study",
+          "description": "A 2.5D anime-styled online Taiwan 16-tile Mahjong game built with PixiJS v8, React, Cloudflare Workers & Durable Objects, Liguligu rules, and hand replay.",
+          "og_title": "QueHua | Taiwan 16-Tile Mahjong Online",
+          "og_description": "2.5D online Taiwan 16-tile Mahjong powered by PixiJS v8 and Cloudflare Durable Objects with real-time rooms and hand replay."
+        }
+      },
+      "demo_hint": {
+        "zh": "開啟即可單人與 AI 對戰，或建立房間邀朋友線上開打台灣十六張麻將。",
+        "en": "Play solo against AI bots right away, or create a room for real-time 4-player Taiwan 16-tile Mahjong."
       }
     }
   ],

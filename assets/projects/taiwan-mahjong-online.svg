@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">QueHua Taiwan 16-Tile Mahjong Online</title>
+  <desc id="desc">2.5D anime-styled Taiwan 16-tile Mahjong online table architecture visual.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07161a"/>
+      <stop offset="1" stop-color="#0d262b"/>
+    </linearGradient>
+    <radialGradient id="mat" cx="50%" cy="46%" r="62%">
+      <stop offset="0" stop-color="#145a4c"/>
+      <stop offset="1" stop-color="#0b3630"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <circle cx="1220" cy="140" r="240" fill="#134e4a" opacity=".24"/>
+  <circle cx="180" cy="770" r="260" fill="#b45309" opacity=".12"/>
+
+  <text x="80" y="92" fill="#fcd34d" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="4">2.5D MULTIPLAYER MAHJONG · PIXIJS V8</text>
+  <text x="80" y="154" fill="#f8fafc" font-family="Arial, sans-serif" font-size="52" font-weight="800">QueHua · Taiwan 16-Tile Mahjong</text>
+  <text x="80" y="198" fill="#94a3b8" font-family="Arial, sans-serif" font-size="24">Real-time 4-player rooms, Liguligu rules &amp; full hand replay</text>
+
+  <rect x="270" y="255" width="900" height="470" rx="44" fill="#091d21" stroke="url(#gold)" stroke-width="8" filter="url(#glow)"/>
+  <rect x="302" y="287" width="836" height="406" rx="28" fill="url(#mat)" stroke="#2dd4bf" stroke-width="2" opacity=".95"/>
+
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <g transform="translate(720 326)"><rect x="-86" y="-26" width="172" height="52" rx="14" fill="#0a2026" stroke="#fcd34d"/><text y="7" fill="#fef3c7" font-size="18" font-weight="700">NORTH · SEAT 3</text></g>
+    <g transform="translate(1038 490)"><rect x="-86" y="-26" width="172" height="52" rx="14" fill="#0a2026" stroke="#5eead4"/><text y="7" fill="#e2e8f0" font-size="18" font-weight="700">EAST · SEAT 2</text></g>
+    <g transform="translate(720 654)"><rect x="-92" y="-26" width="184" height="52" rx="14" fill="#0a2026" stroke="#fcd34d"/><text y="7" fill="#fef3c7" font-size="18" font-weight="700">SOUTH · YOU</text></g>
+    <g transform="translate(402 490)"><rect x="-86" y="-26" width="172" height="52" rx="14" fill="#0a2026" stroke="#5eead4"/><text y="7" fill="#e2e8f0" font-size="18" font-weight="700">WEST · SEAT 4</text></g>
+  </g>
+
+  <g transform="translate(556 428)">
+    <rect width="74" height="106" rx="10" fill="#fefce8" stroke="#f59e0b" stroke-width="3"/>
+    <text x="37" y="48" text-anchor="middle" fill="#b91c1c" font-family="Georgia, serif" font-size="30" font-weight="700">1W</text>
+    <text x="37" y="84" text-anchor="middle" fill="#0f766e" font-family="Arial, sans-serif" font-size="14" font-weight="700">WAN</text>
+  </g>
+  <g transform="translate(644 428)">
+    <rect width="74" height="106" rx="10" fill="#fefce8" stroke="#f59e0b" stroke-width="3"/>
+    <text x="37" y="48" text-anchor="middle" fill="#15803d" font-family="Georgia, serif" font-size="30" font-weight="700">8T</text>
+    <text x="37" y="84" text-anchor="middle" fill="#0f766e" font-family="Arial, sans-serif" font-size="14" font-weight="700">TIAO</text>
+  </g>
+  <g transform="translate(732 428)">
+    <rect width="74" height="106" rx="10" fill="#fefce8" stroke="#f59e0b" stroke-width="3"/>
+    <text x="37" y="48" text-anchor="middle" fill="#1d4ed8" font-family="Georgia, serif" font-size="30" font-weight="700">5B</text>
+    <text x="37" y="84" text-anchor="middle" fill="#0f766e" font-family="Arial, sans-serif" font-size="14" font-weight="700">TONG</text>
+  </g>
+  <g transform="translate(820 428)">
+    <rect width="74" height="106" rx="10" fill="#fefce8" stroke="#f59e0b" stroke-width="3"/>
+    <text x="37" y="48" text-anchor="middle" fill="#b91c1c" font-family="Georgia, serif" font-size="30" font-weight="700">ZH</text>
+    <text x="37" y="84" text-anchor="middle" fill="#b91c1c" font-family="Arial, sans-serif" font-size="14" font-weight="700">DRAGON</text>
+  </g>
+
+  <g font-family="Arial, sans-serif" font-size="18" fill="#cbd5e1">
+    <text x="80" y="800">PixiJS v8</text>
+    <text x="210" y="800">React + TypeScript</text>
+    <text x="420" y="800">Cloudflare Workers</text>
+    <text x="630" y="800">Durable Objects</text>
+    <text x="815" y="800">16-Tile &amp; Liguligu</text>
+    <text x="1020" y="800">Hand Replay</text>
+  </g>
+  <text x="80" y="850" fill="#5eead4" font-family="Arial, sans-serif" font-size="18" font-weight="700">Live on GitHub Pages · Server-authoritative multiplayer &amp; AI bots</text>
+</svg>

@@ -19,15 +19,17 @@
 
 Selected Work：
 
-- 股東紀念品服務與 CMS 平台
+- 浮標資料分析與航道風險評估平台（海洋 LSTM 研究的後續實作）
+- 成大教務 FAQ 智慧問答系統（BM25 + BGE-M3 / Ollama）
+- 股東紀念品服務與 CMS 平台（大倉代領）
 - 活動報到與現場營運系統
 - 加班管理與行政彙整系統
-- 成大教務 FAQ 智慧問答系統（BM25 + BGE-M3 / Ollama）
+- 成大水利系學分與畢業規劃地圖（NCKU Credit Map）
 - AutoVote 股東投票紀錄整理（Google 登入、集保既有投票查詢與電投圖匯出）
 - 楚河棋局｜線上中國象棋
 - Reliable AI Media Automation Pipeline
-- 浮標資料分析與航道風險評估平台（海洋 LSTM 研究的後續實作）
 - Neon Arena｜即時多人德州撲克
+- 雀華 · 台灣十六張麻將（2.5D 線上多人麻將，[線上遊玩](https://yoya9933.github.io/taiwan-mahjong-online/) · [GitHub](https://github.com/yoya9933/taiwan-mahjong-online)）
 
 另提供中英文首頁、Case Study、Contact 與建置時產生的雙語 CV PDF。
 
