@@ -2,6 +2,13 @@
 
 網站版本遵循 Semantic Versioning（SemVer）：`MAJOR.MINOR.PATCH`。
 
+## v1.8.43 — 2026-12-15
+
+- 新增第 12 件代表專案「工程違約金風險評估工具 (`liquidated-damages-risk-tool`)」，收錄 824 件工程違約金判決 AI 標註、Logistic／Ridge／Lasso 現場訓練與 RAG Top-5 相似案例檢索，並補齊中英文 Case Study 與架構視覺。
+- 同步既有專案資訊與連結：更新 `shareholder-cms` 的正式公開 Repo 連結（`shareholder-gift-service`）並正向化其 Case Study 卡片、補上 `ncku-credit-map` 公開 Repo 連結。
+- 反映近期 GitHub 功能升級：`taiwan-mahjong-online` 納入 3D 捨牌拋物線／水波特效、和風 BGM、進階防守做牌 AI、DO Hibernation 修復並改採 `public_site_capture` 實機預覽；`neon-arena` 補充 GTO 位置感知 AI 與下注籌碼動畫；`chess` 補充 v1.24.5、單機 AI 3.2.1 與棋鐘 2.0。
+- 更新中英文首頁「我平常在做的事」與雙語 CV（補齊成大教務 FAQ、工程違約金風險評估工具、雀華麻將與完整技術棧），並依 `sean-github-portfolio` 規範於 `README.md` 補上 Mermaid 建置部署架構圖。
+
 ## v1.8.42 — 2026-12-14
 
 - 更新「雀華 · 台灣十六張麻將 (`taiwan-mahjong-online`)」線上遊玩入口為 Cloudflare Workers 正式站 (`https://taiwan-mahjong-online.sean8411.workers.dev/`)。

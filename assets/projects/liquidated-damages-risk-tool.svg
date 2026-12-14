@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">Liquidated Damages Risk Tool</title>
+  <desc id="desc">Architecture visual for construction liquidated-damages risk modeling across 824 AI-annotated rulings, live sklearn models, and RAG Top-5 retrieval.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#091322"/>
+      <stop offset="1" stop-color="#11243a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <circle cx="1260" cy="140" r="240" fill="#0f766e" opacity=".18"/>
+  <circle cx="170" cy="790" r="250" fill="#1d4ed8" opacity=".14"/>
+
+  <text x="80" y="92" fill="#5eead4" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="4">LEGAL-TECH · ML &amp; RAG RISK ASSESSMENT</text>
+  <text x="80" y="156" fill="#f8fafc" font-family="Arial, sans-serif" font-size="50" font-weight="800">Liquidated Damages Risk Tool</text>
+  <text x="80" y="200" fill="#94a3b8" font-family="Arial, sans-serif" font-size="24">824 AI-annotated construction rulings · live Logistic / Ridge / Lasso · RAG Top-5 retrieval</text>
+
+  <!-- Pipeline cards -->
+  <g transform="translate(80 264)">
+    <rect width="290" height="236" rx="22" fill="#0f1f34" stroke="#334155" stroke-width="2"/>
+    <rect x="24" y="24" width="120" height="30" rx="15" fill="#134e4a"/>
+    <text x="84" y="44" text-anchor="middle" fill="#5eead4" font-family="Arial, sans-serif" font-size="14" font-weight="700">STEP 01 · DATA</text>
+    <text x="24" y="96" fill="#f8fafc" font-family="Arial, sans-serif" font-size="28" font-weight="800">824 Rulings</text>
+    <text x="24" y="132" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="17">2021–2026 case dataset</text>
+    <text x="24" y="160" fill="#94a3b8" font-family="Arial, sans-serif" font-size="16">AI-assumed annotations</text>
+    <text x="24" y="188" fill="#94a3b8" font-family="Arial, sans-serif" font-size="16">2025 test &amp; 2026 filters</text>
+  </g>
+
+  <path d="M382 382 L428 382" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="428,374 442,382 428,390" fill="#38bdf8"/>
+
+  <g transform="translate(450 264)">
+    <rect width="310" height="236" rx="22" fill="#0f1f34" stroke="#2dd4bf" stroke-width="2.5"/>
+    <rect x="24" y="24" width="144" height="30" rx="15" fill="#164e63"/>
+    <text x="96" y="44" text-anchor="middle" fill="#7dd3fc" font-family="Arial, sans-serif" font-size="14" font-weight="700">STEP 02 · LIVE ML</text>
+    <text x="24" y="96" fill="#f8fafc" font-family="Arial, sans-serif" font-size="28" font-weight="800">On-the-Fly Train</text>
+    <text x="24" y="132" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="17">Logistic · Ridge · Lasso</text>
+    <text x="24" y="160" fill="#94a3b8" font-family="Arial, sans-serif" font-size="16">Reduction probability</text>
+    <text x="24" y="188" fill="#94a3b8" font-family="Arial, sans-serif" font-size="16">Allowed ratio vs. baseline</text>
+  </g>
+
+  <path d="M772 382 L818 382" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="818,374 832,382 818,390" fill="#38bdf8"/>
+
+  <g transform="translate(840 264)">
+    <rect width="520" height="236" rx="22" fill="#0f1f34" stroke="#f59e0b" stroke-width="2"/>
+    <rect x="24" y="24" width="166" height="30" rx="15" fill="#451a03"/>
+    <text x="107" y="44" text-anchor="middle" fill="#fcd34d" font-family="Arial, sans-serif" font-size="14" font-weight="700">STEP 03 · EVIDENCE</text>
+    <text x="24" y="96" fill="#f8fafc" font-family="Arial, sans-serif" font-size="28" font-weight="800">RAG Top-5 &amp; Feature Drivers</text>
+    <text x="24" y="132" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="17">Similar construction rulings retrieved per case</text>
+    <text x="24" y="160" fill="#94a3b8" font-family="Arial, sans-serif" font-size="16">Feature contribution weights · Backtest comparison</text>
+    <text x="24" y="188" fill="#94a3b8" font-family="Arial, sans-serif" font-size="16">JSON export · validate_streamlit_app.py checks</text>
+  </g>
+
+  <!-- Bottom metric strip -->
+  <g transform="translate(80 548)">
+    <rect width="1280" height="206" rx="22" fill="#0b1729" stroke="#1e293b" stroke-width="2"/>
+    <text x="36" y="46" fill="#7dd3fc" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2">STREAMLIT WORKBENCH MODULES</text>
+
+    <g transform="translate(36 70)">
+      <rect width="280" height="106" rx="14" fill="#112238" stroke="#1e3a5f"/>
+      <text x="22" y="44" fill="#5eead4" font-family="Arial, sans-serif" font-size="30" font-weight="800">824</text>
+      <text x="22" y="78" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="16">Annotated engineering cases</text>
+    </g>
+
+    <g transform="translate(342 70)">
+      <rect width="280" height="106" rx="14" fill="#112238" stroke="#1e3a5f"/>
+      <text x="22" y="44" fill="#38bdf8" font-family="Arial, sans-serif" font-size="30" font-weight="800">3 Models</text>
+      <text x="22" y="78" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="16">Logistic, Ridge &amp; Lasso live</text>
+    </g>
+
+    <g transform="translate(648 70)">
+      <rect width="280" height="106" rx="14" fill="#112238" stroke="#1e3a5f"/>
+      <text x="22" y="44" fill="#fbbf24" font-family="Arial, sans-serif" font-size="30" font-weight="800">Top-5 RAG</text>
+      <text x="22" y="78" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="16">Similar precedent retrieval</text>
+    </g>
+
+    <g transform="translate(954 70)">
+      <rect width="290" height="106" rx="14" fill="#112238" stroke="#1e3a5f"/>
+      <text x="22" y="44" fill="#a78bfa" font-family="Arial, sans-serif" font-size="30" font-weight="800">Verified</text>
+      <text x="22" y="78" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="16">Automated data &amp; app checks</text>
+    </g>
+  </g>
+
+  <g font-family="Arial, sans-serif" font-size="18" fill="#cbd5e1">
+    <text x="80" y="812">Python 3.10+</text>
+    <text x="230" y="812">Streamlit</text>
+    <text x="355" y="812">scikit-learn</text>
+    <text x="495" y="812">pandas</text>
+    <text x="605" y="812">RAG Top-5</text>
+    <text x="750" y="812">JSON Export</text>
+  </g>
+  <text x="80" y="854" fill="#5eead4" font-family="Arial, sans-serif" font-size="18" font-weight="700">Open-source repository · Risk backtesting &amp; precedent retrieval (not legal advice)</text>
+</svg>

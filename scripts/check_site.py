@@ -340,8 +340,8 @@ def main() -> int:
     autovote = next((project for project in PROJECTS if project["slug"] == "autovote"), None)
     credit_map = next((project for project in PROJECTS if project["slug"] == "ncku-credit-map"), None)
     flagship = [project["slug"] for project in selected_projects(DATA)[:3]]
-    if len(PROJECTS) != 11 or faq is None or faq["order"] != 2 or autovote is None or autovote["order"] != 7:
-        errors.append("Portfolio must include eleven projects, with FAQ second and AutoVote seventh")
+    if len(PROJECTS) != 12 or faq is None or faq["order"] != 2 or autovote is None or autovote["order"] != 7:
+        errors.append("Portfolio must include twelve projects, with FAQ second and AutoVote seventh")
     if flagship != ["buoy", "academic-faq-chatbot", "shareholder-cms"]:
         errors.append(f"flagship order must be buoy, FAQ, CMS; got {flagship}")
     if credit_map is None or credit_map.get("live") != "https://yoya9933.page/ncku-credit-map/":
