@@ -2,6 +2,10 @@
 
 網站版本遵循 Semantic Versioning（SemVer）：`MAJOR.MINOR.PATCH`。
 
+## v1.8.42 — 2026-12-14
+
+- 更新「雀華 · 台灣十六張麻將 (`taiwan-mahjong-online`)」線上遊玩入口為 Cloudflare Workers 正式站 (`https://taiwan-mahjong-online.sean8411.workers.dev/`)。
+
 ## v1.8.41 — 2026-12-14
 
 - 於中英文作品集與 Case Study 新增「雀華 · 台灣十六張麻將 (`taiwan-mahjong-online`)」，附上線上遊玩入口、GitHub 原始碼與系統架構預覽。

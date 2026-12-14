@@ -29,7 +29,7 @@ Selected Work：
 - 楚河棋局｜線上中國象棋
 - Reliable AI Media Automation Pipeline
 - Neon Arena｜即時多人德州撲克
-- 雀華 · 台灣十六張麻將（2.5D 線上多人麻將，[線上遊玩](https://yoya9933.github.io/taiwan-mahjong-online/) · [GitHub](https://github.com/yoya9933/taiwan-mahjong-online)）
+- 雀華 · 台灣十六張麻將（2.5D 線上多人麻將，[線上遊玩](https://taiwan-mahjong-online.sean8411.workers.dev/) · [GitHub](https://github.com/yoya9933/taiwan-mahjong-online)）
 
 另提供中英文首頁、Case Study、Contact 與建置時產生的雙語 CV PDF。
 
