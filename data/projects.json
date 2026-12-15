@@ -5,8 +5,8 @@
     "en": "Start with the work, then the stack."
   },
   "selected_heading": {
-    "zh": "十一個代表專案，旗艦三案領銜：浮標資料分析 V2、成大教務 FAQ 智慧問答、大倉代領 CMS 實際營運；另有活動報到、加班管理、學分地圖與多人遊戲等作品。",
-    "en": "Eleven projects, led by three flagships: Buoy Analytics V2, the NCKU Academic FAQ Assistant, and the 大倉代領 CMS in production — plus event check-in, overtime management, a credit planner, and multiplayer games."
+    "zh": "十二個代表專案，旗艦三案領銜：浮標資料分析 V2、成大教務 FAQ 智慧問答、大倉代領 CMS 實際營運；另有活動報到、加班管理、學分地圖、工程違約金風險評估與即時多人遊戲等作品。",
+    "en": "Twelve projects, led by three flagships: Buoy Analytics V2, the NCKU Academic FAQ Assistant, and the 大倉代領 CMS in production — plus event check-in, overtime management, a credit planner, liquidated-damages risk analysis, and real-time multiplayer games."
   },
   "projects": [
     {
@@ -203,7 +203,7 @@
           "en": "The preview shows the production site sharegift.tw, currently operated by 大倉代領."
         }
       },
-      "repo": "https://github.com/yoya9933/-------_202601221138_XY_Propose_Minutes",
+      "repo": "https://github.com/yoya9933/shareholder-gift-service",
       "live": "https://sharegift.tw/",
       "live_label": {
         "zh": "查看正式網站 ↗",
@@ -438,7 +438,7 @@
           "en": "Feature illustration."
         }
       },
-      "repo": null,
+      "repo": "https://github.com/yoya9933/ncku-credit-map",
       "live": "https://yoya9933.page/ncku-credit-map/",
       "live_label": {
         "zh": "開啟 Demo ↗",
@@ -562,8 +562,8 @@
         "en": "Chuhe Xiangqi | Online Chinese Chess"
       },
       "card_description": {
-        "zh": "已上線的多人中國象棋，支援標準象棋與揭棋；伺服器判定棋步、WebSocket 同步，並有單元與多人端對端測試。",
-        "en": "A live multiplayer Xiangqi site with server-validated moves, WebSocket updates, and unit/multiplayer end-to-end tests."
+        "zh": "已上線的多人中國象棋（v1.24.5），支援標準象棋、揭棋、單機 AI 3.2.1、棋鐘 2.0、棋譜回放與沙盤推演；伺服器權威驗證棋步並以 WebSocket 同步，附單元與多人端對端測試。",
+        "en": "A live multiplayer Xiangqi site (v1.24.5) with standard Xiangqi, Jieqi, solo AI 3.2.1, Chess Clock 2.0, replay, and sandbox mode; server-validated moves, WebSocket sync, and unit/E2E tests."
       },
       "tags": {
         "zh": [
@@ -703,8 +703,8 @@
         "en": "Neon Arena | Real-time Multiplayer Hold'em"
       },
       "card_description": {
-        "zh": "2–6 人即時牌局，以 Cloudflare Durable Objects 維持伺服器權威狀態、私牌隔離、18 秒回合、斷線重連與主池／邊池結算。",
-        "en": "A 2–6 player real-time table using Cloudflare Durable Objects for server-authoritative state, private-card isolation, 18-second turns, reconnects and main/side-pot settlement."
+        "zh": "2–6 人即時牌局，以 Cloudflare Durable Objects 維持伺服器權威狀態、私牌隔離、18 秒回合與主池／邊池結算，並提供 GTO 位置感知 AI 補位、籌碼飛行動畫與斷線重連。",
+        "en": "A 2–6 player real-time table using Cloudflare Durable Objects for server-authoritative state, private-card isolation, 18-second turns, and main/side-pot settlement, plus GTO-inspired position-aware bots, wager animations, and reconnects."
       },
       "tags": {
         "zh": [
@@ -790,18 +790,18 @@
         "en": "QueHua | Taiwan 16-Tile Mahjong Online"
       },
       "card_description": {
-        "zh": "2.5D 日系動漫風格線上台灣十六張麻將，結合 PixiJS v8、React 與 Cloudflare Workers & Durable Objects，支援 4 人即時對局、AI 補位、嚦咕嚦咕與牌譜回放。",
-        "en": "A 2.5D anime-styled online Taiwan 16-tile Mahjong game built with PixiJS v8, React, and Cloudflare Workers & Durable Objects, supporting 4-player rooms, AI bots, Liguligu rules, and full hand replay."
+        "zh": "2.5D 日系動漫風格線上台灣十六張麻將，結合 PixiJS v8、React 與 Cloudflare Workers & Durable Objects，具備 3D 捨牌拋物線與水波特效、和風 BGM、進階防守做牌 AI、嚦咕嚦咕與完整牌譜回放。",
+        "en": "A 2.5D anime-styled online Taiwan 16-tile Mahjong game built with PixiJS v8, React, and Cloudflare Workers & Durable Objects, featuring 3D discard arc animations, Japanese BGM, advanced defense/yaku AI, Liguligu rules, and full hand replay."
       },
       "tags": {
         "zh": [
-          "PixiJS v8 · 2.5D",
-          "台灣十六張 · 嚦咕嚦咕",
+          "PixiJS v8 · 2.5D 動畫",
+          "台灣十六張 · 進階 AI",
           "Durable Objects + 牌譜回放"
         ],
         "en": [
-          "PixiJS v8 · 2.5D",
-          "16-tile · Liguligu",
+          "PixiJS v8 · 2.5D FX",
+          "16-tile · Defense AI",
           "Durable Objects + Replay"
         ]
       },
@@ -810,16 +810,21 @@
         "en": "QueHua Taiwan 16-Tile Mahjong table preview"
       },
       "media": {
-        "type": "svg_render",
-        "source": "assets/projects/taiwan-mahjong-online.svg",
+        "type": "public_site_capture",
+        "url": "https://taiwan-mahjong-online.sean8411.workers.dev/",
         "width": 1440,
         "height": 900,
-        "quality": 85
+        "virtual_time_budget": 7000,
+        "timeout_seconds": 35,
+        "quality": 84,
+        "fallback_source": "assets/projects/taiwan-mahjong-online.svg",
+        "fallback_width": 1440,
+        "fallback_height": 900
       },
       "case_visual": {
         "caption": {
-          "zh": "雀華 · 台灣十六張麻將 2.5D 線上牌桌系統示意。",
-          "en": "QueHua Taiwan 16-Tile Mahjong 2.5D table system overview."
+          "zh": "雀華 · 台灣十六張麻將 Cloudflare Workers 正式站 2.5D 牌桌預覽。",
+          "en": "Live 2.5D table preview of QueHua Taiwan 16-Tile Mahjong on Cloudflare Workers."
         }
       },
       "repo": "https://github.com/yoya9933/taiwan-mahjong-online",
@@ -860,6 +865,84 @@
       "demo_hint": {
         "zh": "開啟即可單人與 AI 對戰，或建立房間邀朋友線上開打台灣十六張麻將。",
         "en": "Play solo against AI bots right away, or create a room for real-time 4-player Taiwan 16-tile Mahjong."
+      }
+    },
+    {
+      "slug": "liquidated-damages-risk-tool",
+      "order": 12,
+      "featured": false,
+      "badge": "LEGAL-TECH · ML / RAG",
+      "title": {
+        "zh": "工程違約金風險評估工具",
+        "en": "Liquidated Damages Risk Tool"
+      },
+      "card_description": {
+        "zh": "整合 824 件工程違約金判決 AI 標註資料集，於單一 Streamlit 介面提供案件檢索、互動式 Logistic／Ridge／Lasso 現場建模、模型回測比較與 RAG Top-5 相似判決參考。",
+        "en": "An interactive Streamlit risk-assessment tool over 824 AI-annotated construction liquidated-damages rulings, combining case search, live Logistic/Ridge/Lasso training, backtest comparison, and RAG Top-5 similar-case retrieval."
+      },
+      "tags": {
+        "zh": [
+          "824 件判決資料",
+          "Logistic / Ridge / Lasso",
+          "RAG Top-5 檢索"
+        ],
+        "en": [
+          "824 case rulings",
+          "Logistic / Ridge / Lasso",
+          "RAG Top-5 retrieval"
+        ]
+      },
+      "image_alt": {
+        "zh": "工程違約金風險評估工具架構預覽",
+        "en": "Liquidated Damages Risk Tool architecture preview"
+      },
+      "media": {
+        "type": "svg_render",
+        "source": "assets/projects/liquidated-damages-risk-tool.svg",
+        "width": 1440,
+        "height": 900,
+        "quality": 86
+      },
+      "case_visual": {
+        "caption": {
+          "zh": "工程違約金風險評估工具資料管線、現場建模與 RAG 檢索架構示意。",
+          "en": "Architecture overview of case filtering, live sklearn modeling, and RAG Top-5 retrieval."
+        }
+      },
+      "repo": "https://github.com/yoya9933/liquidated-damages-risk-tool",
+      "live": null,
+      "case_facts": {
+        "role": {
+          "zh": "資料管線、ML 與 RAG 應用開發",
+          "en": "Data pipeline, ML & RAG application development"
+        },
+        "scope": {
+          "zh": "824 件判決檢索 · 現場建模 · 回測對比 · RAG Top-5",
+          "en": "824-case search · live modeling · backtests · RAG Top-5"
+        },
+        "status": {
+          "zh": "個人研究工具 · 公開 Repository",
+          "en": "Personal research tool · public repository"
+        },
+        "stack": "Python · Streamlit · scikit-learn · pandas · RAG"
+      },
+      "case_page": {
+        "zh": {
+          "title": "工程違約金風險評估工具｜Yu Case Study",
+          "description": "整合 824 件工程違約金判決 AI 標註、Logistic／Ridge／Lasso 現場訓練與 RAG Top-5 相似案例檢索的 Streamlit 工具。",
+          "og_title": "工程違約金風險評估工具｜Yu",
+          "og_description": "在單一 Streamlit 介面整合 824 件工程違約金判決檢索、現場建模、模型指標對比與 RAG 相似案例佐證。"
+        },
+        "en": {
+          "title": "Liquidated Damages Risk Tool | Yu Case Study",
+          "description": "A Streamlit risk-assessment tool integrating 824 AI-annotated construction liquidated-damages rulings, live Logistic/Ridge/Lasso training, and RAG Top-5 similar-case retrieval.",
+          "og_title": "Liquidated Damages Risk Tool | Yu",
+          "og_description": "Interactive search, on-the-fly sklearn modeling, backtest benchmarks, and RAG Top-5 similar rulings for construction liquidated-damages analysis."
+        }
+      },
+      "evidence": {
+        "zh": "公開 repo（liquidated-damages-risk-tool）收錄完整 Streamlit 應用、824 件 AI 標註資料包與自動化驗證腳本 validate_streamlit_app.py；輸出呈現風險評估與回測結果，個案判讀以裁判原文與專業法律意見為準。",
+        "en": "The public liquidated-damages-risk-tool repository includes the Streamlit app, the 824-case AI-annotated workbook, and validate_streamlit_app.py; outputs represent backtested risk estimates rather than legal advice."
       }
     }
   ],
