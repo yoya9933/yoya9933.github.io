@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 import shutil
 import subprocess
 
-from common import ROOT, SITE, load_projects, project_image
+from common import ROOT, SITE, load_projects, png_dimensions, project_image
 
 DATA = load_projects()
 PUBLIC = SITE / "assets" / "projects"
@@ -43,6 +43,9 @@ def build_local_capture(project: dict, media: dict) -> None:
     if not source.is_file():
         raise RuntimeError(f"local capture target missing for {project['slug']}: {source}")
     png = PUBLIC / f"{project['slug']}.png"
+    webp = webp_path(project)
+    png.unlink(missing_ok=True)
+    webp.unlink(missing_ok=True)
     run(
         "google-chrome",
         "--headless=new",
@@ -55,9 +58,10 @@ def build_local_capture(project: dict, media: dict) -> None:
         f"--screenshot={png}",
         source.resolve().as_uri(),
     )
-    if not png.is_file() or png.stat().st_size < 1024:
+    if not png.is_file() or png.stat().st_size < 1024 or png_dimensions(png) is None:
+        png.unlink(missing_ok=True)
         raise RuntimeError(f"capture output is invalid for {project['slug']}")
-    run("cwebp", "-quiet", "-q", str(int(media.get("quality", 84))), str(png), "-o", str(webp_path(project)))
+    run("cwebp", "-quiet", "-q", str(int(media.get("quality", 84))), str(png), "-o", str(webp))
 
 
 def build_public_capture(project: dict, media: dict) -> None:
@@ -71,6 +75,9 @@ def build_public_capture(project: dict, media: dict) -> None:
         raise RuntimeError(f"public capture fallback missing for {project['slug']}: {fallback_source}")
 
     png = PUBLIC / f"{project['slug']}.png"
+    webp = webp_path(project)
+    png.unlink(missing_ok=True)
+    webp.unlink(missing_ok=True)
     try:
         subprocess.run(
             [
@@ -91,11 +98,12 @@ def build_public_capture(project: dict, media: dict) -> None:
             stderr=subprocess.DEVNULL,
             timeout=int(media.get("timeout_seconds", 35)),
         )
-        captured = png.is_file() and png.stat().st_size >= 1024
+        captured = png.is_file() and png.stat().st_size >= 1024 and png_dimensions(png) is not None
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         captured = False
 
     if not captured:
+        png.unlink(missing_ok=True)
         print(f"{project['slug']} public capture unavailable; using reviewed SVG fallback")
         run(
             "rsvg-convert",
@@ -105,7 +113,7 @@ def build_public_capture(project: dict, media: dict) -> None:
             "-o", str(png),
         )
 
-    run("cwebp", "-quiet", "-q", str(int(media.get("quality", 84))), str(png), "-o", str(webp_path(project)))
+    run("cwebp", "-quiet", "-q", str(int(media.get("quality", 84))), str(png), "-o", str(webp))
     shutil.copy2(fallback_source, PUBLIC / fallback_source.name)
 
 
