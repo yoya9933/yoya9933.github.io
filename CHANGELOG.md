@@ -2,6 +2,10 @@
 
 網站版本遵循 Semantic Versioning（SemVer）：`MAJOR.MINOR.PATCH`。
 
+## v1.8.44 — 2026-12-17
+
+- 截圖產製流程清除過期 PNG／WebP 輸出並驗證 PNG 尺寸，確保發布的預覽圖為最新版本（PR #79）。
+
 ## v1.8.43 — 2026-12-15
 
 - 新增第 12 件代表專案「工程違約金風險評估工具 (`liquidated-damages-risk-tool`)」，收錄 824 件工程違約金判決 AI 標註、Logistic／Ridge／Lasso 現場訓練與 RAG Top-5 相似案例檢索，並補齊中英文 Case Study 與架構視覺。
