@@ -1,26 +1,52 @@
 from __future__ import annotations
 
-from pathlib import Path
-import json
-
-from apply_csp import inject_meta
-from common import ROOT, SITE
-from render_changelog import render_page as render_changelog
-
-
-# Inlined from the former standalone renderer module.
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
-import json
-import re
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+import json
+import os
+import re
+import subprocess
 
-from common import ROOT, SITE, case_output, case_url, insert_before_head_end, load_projects, project_image, selected_projects
+from apply_csp import inject_meta
+from common import (
+    ROOT,
+    SITE,
+    SEMVER_RE,
+    case_output,
+    case_url,
+    env_int,
+    expected_environment,
+    insert_before_head_end,
+    load_projects,
+    png_dimensions,
+    project_image,
+    selected_projects,
+)
+from render_changelog import render_page as render_changelog
 
 FACT_LABELS = {
     "zh": {"role": "角色", "scope": "範圍", "status": "狀態", "stack": "技術", "year": "年份"},
     "en": {"role": "Role", "scope": "Scope", "status": "Status", "stack": "Stack", "year": "Year"},
 }
+LOCALES = ("zh", "en")
+
+
+def _set_attribute(tag: str, name: str, value: str) -> str:
+    pattern = re.compile(
+        rf'\s{re.escape(name)}\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)',
+        re.IGNORECASE,
+    )
+    replacement = f' {name}="{escape(value, quote=True)}"'
+    if pattern.search(tag):
+        return pattern.sub(replacement, tag, count=1)
+    if tag.endswith("/>"):
+        return tag[:-2] + replacement + "/>"
+    return tag[:-1] + replacement + ">"
+
+
 def localized(value: object, locale: str) -> str:
     if isinstance(value, dict):
         result = value.get(locale)
@@ -53,31 +79,117 @@ def render_case_facts(text: str, project: dict, locale: str, year: str) -> str:
     return text[:header_end] + facts_html(project, locale, year) + text[header_end:]
 
 
-def load_data() -> dict:
-    data = load_projects()
-    projects = data.get("projects", [])
-    slugs = [p["slug"] for p in projects]
+def _require_bilingual(value: object, label: str) -> None:
+    if not isinstance(value, dict):
+        raise RuntimeError(f"{label} must be a bilingual object")
+    for locale in LOCALES:
+        copy = value.get(locale)
+        if not isinstance(copy, str) or not copy.strip():
+            raise RuntimeError(f"{label} is missing {locale} copy")
+
+
+def validate_data(data: dict, site: Path = SITE) -> dict:
+    if not isinstance(data, dict):
+        raise RuntimeError("data/projects.json must contain an object")
+    for key in ("site_url", "project_year"):
+        value = data.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise RuntimeError(f"data/projects.json is missing {key}")
+    projects = data.get("projects")
+    if not isinstance(projects, list) or not projects:
+        raise RuntimeError("data/projects.json must contain a non-empty projects list")
+
+    slugs: list[str] = []
+    for index, project in enumerate(projects):
+        if not isinstance(project, dict):
+            raise RuntimeError(f"project entry {index} must be an object")
+        slug = project.get("slug")
+        if not isinstance(slug, str) or not slug.strip():
+            raise RuntimeError(f"project entry {index} is missing a slug")
+        slugs.append(slug)
     if len(slugs) != len(set(slugs)):
         raise RuntimeError("duplicate project slug in data/projects.json")
 
     selected = selected_projects({"projects": projects})
-    orders = [p["order"] for p in selected]
+    orders = [project.get("order") for project in selected]
+    if not all(isinstance(order, int) for order in orders):
+        raise RuntimeError("every project order must be an integer")
     if orders != list(range(1, len(selected) + 1)):
         raise RuntimeError(f"selected project order must be contiguous from 1; got {orders}")
 
     for key in ("selected_title", "selected_heading"):
-        if not all(data.get(key, {}).get(locale) for locale in ("zh", "en")):
-            raise RuntimeError(f"missing bilingual homepage copy: {key}")
+        _require_bilingual(data.get(key), f"homepage copy {key}")
 
     for project in projects:
-        if project.get("demo_hint") and (not project.get("live") or
-            not all(project["demo_hint"].get(locale) for locale in ("zh", "en"))):
-            raise RuntimeError(f"demo hint needs a live URL and bilingual copy: {project['slug']}")
-        for locale in ("zh", "en"):
-            case_file = case_output(project, locale)
+        slug = project["slug"]
+        for key in ("title", "card_description", "image_alt"):
+            _require_bilingual(project.get(key), f"{slug}.{key}")
+        tags = project.get("tags")
+        if not isinstance(tags, dict):
+            raise RuntimeError(f"{slug}.tags must be a bilingual object")
+        lengths = []
+        for locale in LOCALES:
+            items = tags.get(locale)
+            if not isinstance(items, list) or not items or not all(
+                isinstance(item, str) and item.strip() for item in items
+            ):
+                raise RuntimeError(f"{slug}.tags.{locale} must be a non-empty list of strings")
+            lengths.append(len(items))
+        if len(set(lengths)) != 1:
+            raise RuntimeError(f"{slug}.tags must have the same number of items in zh and en")
+
+        page = project.get("case_page")
+        if not isinstance(page, dict):
+            raise RuntimeError(f"{slug}.case_page must be a bilingual object")
+        for locale in LOCALES:
+            localized_page = page.get(locale)
+            if not isinstance(localized_page, dict):
+                raise RuntimeError(f"{slug}.case_page is missing {locale} copy")
+            for key in ("title", "description", "og_title", "og_description"):
+                value = localized_page.get(key)
+                if not isinstance(value, str) or not value.strip():
+                    raise RuntimeError(f"{slug}.case_page.{locale}.{key} is missing copy")
+
+        facts = project.get("case_facts")
+        if not isinstance(facts, dict):
+            raise RuntimeError(f"case_facts missing for {slug}")
+        for key in ("role", "scope", "status", "stack"):
+            if key not in facts:
+                raise RuntimeError(f"case_facts missing {key} for {slug}")
+            for locale in LOCALES:
+                try:
+                    localized(facts[key], locale)
+                except RuntimeError as exc:
+                    raise RuntimeError(f"case_facts incomplete for {slug}: {key} ({locale})") from exc
+
+        for key in ("evidence", "demo_hint", "live_label"):
+            if project.get(key) is not None:
+                _require_bilingual(project[key], f"{slug}.{key}")
+        visual = project.get("case_visual")
+        if visual is not None:
+            if not isinstance(visual, dict):
+                raise RuntimeError(f"{slug}.case_visual must be an object")
+            if visual.get("caption") is not None:
+                _require_bilingual(visual["caption"], f"{slug}.case_visual.caption")
+        for key in ("live", "repo"):
+            if project.get(key) is not None and (not isinstance(project[key], str) or not project[key].strip()):
+                raise RuntimeError(f"{slug}.{key} must be a non-empty string or null")
+
+        if project.get("demo_hint") and not project.get("live"):
+            raise RuntimeError(f"demo hint needs a live URL: {slug}")
+        for locale in LOCALES:
+            case_file = case_output(project, locale, site)
             if not case_file.exists():
-                raise RuntimeError(f"missing case study for {project['slug']} ({locale}): {case_file}")
+                raise RuntimeError(f"missing case study for {slug} ({locale}): {case_file}")
     return data
+
+
+def load_data(projects_path: Path | None = None, site: Path = SITE) -> dict:
+    if projects_path is None:
+        data = load_projects()
+    else:
+        data = json.loads(Path(projects_path).read_text(encoding="utf-8"))
+    return validate_data(data, site)
 
 
 def link_attrs(url: str) -> str:
@@ -414,8 +526,12 @@ def render_case_page(project: dict, locale: str, data: dict) -> str:
     back_label = "← Back to portfolio" if locale == "en" else "← 回到作品集"
     locale_label = "中文" if locale == "en" else "EN"
     lang = "en" if locale == "en" else "zh-Hant-TW"
-    canonical = data["site_url"].rstrip("/") + route
-    og_image = data["site_url"].rstrip("/") + f"/assets/projects/{project['slug']}.png"
+    site_url = data["site_url"].rstrip("/")
+    canonical = site_url + route
+    zh_canonical = site_url + case_url(project, "zh")
+    en_canonical = site_url + case_url(project, "en")
+    og_image = site_url + f"/assets/projects/{project['slug']}.png"
+    og_locale = "en_US" if locale == "en" else "zh_TW"
     fragment = ROOT / "data" / "case-studies" / f"{project['slug']}.{locale}.html"
     if not fragment.is_file():
         raise RuntimeError(f"case-study content missing: {fragment}")
@@ -428,11 +544,20 @@ def render_case_page(project: dict, locale: str, data: dict) -> str:
         f'<title>{escape(page["title"])}</title>'
         f'<meta name="description" content="{escape(page["description"], quote=True)}">'
         f'<link rel="canonical" href="{escape(canonical, quote=True)}">'
+        f'<link rel="alternate" hreflang="zh-Hant" href="{escape(zh_canonical, quote=True)}">'
+        f'<link rel="alternate" hreflang="en" href="{escape(en_canonical, quote=True)}">'
+        f'<link rel="alternate" hreflang="x-default" href="{escape(zh_canonical, quote=True)}">'
         '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">'
         '<meta property="og:type" content="article">'
+        f'<meta property="og:locale" content="{og_locale}">'
         f'<meta property="og:title" content="{escape(page["og_title"], quote=True)}">'
         f'<meta property="og:description" content="{escape(page["og_description"], quote=True)}">'
+        f'<meta property="og:url" content="{escape(canonical, quote=True)}">'
         f'<meta property="og:image" content="{escape(og_image, quote=True)}">'
+        '<meta name="twitter:card" content="summary_large_image">'
+        f'<meta name="twitter:title" content="{escape(page["og_title"], quote=True)}">'
+        f'<meta name="twitter:description" content="{escape(page["og_description"], quote=True)}">'
+        f'<meta name="twitter:image" content="{escape(og_image, quote=True)}">'
         f'<link rel="stylesheet" href="{asset_prefix}assets/styles.css">'
         f'</head><body class="case-page{" autovote-page" if project["slug"] == "autovote" else ""}">'
         f'<a class="skip-link" href="#main">{"Skip to main content" if locale == "en" else "跳到主要內容"}</a>'
@@ -465,32 +590,24 @@ def render_sitemap(data: dict) -> None:
     (SITE / "sitemap.xml").write_text(sitemap, encoding="utf-8")
 
 
-# Inlined from the former standalone renderer module.
-from html import escape
-from pathlib import Path
-import json
-import re
-
-from common import SITE, insert_before_head_end, load_projects, png_dimensions
-
-PROJECT_DATA = load_projects()
-
-PROJECT_BY_REL: dict[str, tuple[dict, str]] = {}
-for project in PROJECT_DATA["projects"]:
-    PROJECT_BY_REL[f"projects/{project['slug']}/index.html"] = (project, "zh")
-    PROJECT_BY_REL[f"en/projects/{project['slug']}/index.html"] = (project, "en")
+_PROJECT_DATA_CACHE: dict | None = None
 
 
-def project_dimensions() -> dict[str, tuple[int, int]]:
+def project_data() -> dict:
+    global _PROJECT_DATA_CACHE
+    if _PROJECT_DATA_CACHE is None:
+        _PROJECT_DATA_CACHE = load_projects()
+    return _PROJECT_DATA_CACHE
+
+
+def project_dimensions(site: Path = SITE, data: dict | None = None) -> dict[str, tuple[int, int]]:
+    projects = (project_data() if data is None else data)["projects"]
     result: dict[str, tuple[int, int]] = {}
-    for project in PROJECT_DATA["projects"]:
-        dimensions = png_dimensions(SITE / "assets" / "projects" / f"{project['slug']}.png")
+    for project in projects:
+        dimensions = png_dimensions(site / "assets" / "projects" / f"{project['slug']}.png")
         if dimensions:
             result[project["slug"]] = dimensions
     return result
-
-
-PROJECT_DIMENSIONS = project_dimensions()
 
 
 def attr(text: str, name: str) -> str | None:
@@ -538,19 +655,26 @@ def ensure_link(text: str, rel: str, href: str, extra: str = "") -> str:
     return add_before_head_end(text, tag)
 
 
-def ensure_hreflang(text: str, path: Path, url: str) -> str:
-    rel = path.relative_to(SITE).as_posix()
+def ensure_hreflang(
+    text: str,
+    path: Path,
+    url: str,
+    *,
+    site: Path = SITE,
+    data: dict | None = None,
+) -> str:
+    rel = path.relative_to(site).as_posix()
     if rel.startswith("en/"):
         zh_rel, en_rel = rel[3:], rel
     else:
         zh_rel, en_rel = rel, f"en/{rel}"
-    zh_path = SITE / zh_rel
-    en_path = SITE / en_rel
+    zh_path = site / zh_rel
+    en_path = site / en_rel
     if not zh_path.is_file() or not en_path.is_file():
         zh_url = url.replace("/en/", "/") if "/en/" in url else url
         return ensure_alternate(text, "x-default", zh_url)
 
-    site_url = PROJECT_DATA["site_url"].rstrip("/")
+    site_url = (project_data() if data is None else data)["site_url"].rstrip("/")
     route = url[len(site_url):] if url.startswith(site_url) else "/"
     if route.startswith("/en/"):
         zh_route, en_route = "/" + route[4:], route
@@ -592,33 +716,41 @@ def ensure_accessibility(text: str) -> str:
     label = "Skip to main content" if lang == "en" else "跳到主要內容"
     if 'class="skip-link"' not in text:
         text = re.sub(r'(<body\b[^>]*>)', rf'\1<a class="skip-link" href="#main">{label}</a>', text, count=1, flags=re.I)
-    if '<main' in text and not re.search(r'<main\b[^>]*\bid="main"', text, re.I):
-        text = re.sub(r'<main(\b[^>]*)>', r'<main id="main"\1>', text, count=1, flags=re.I)
-    return text
+
+    def add_main_id(match: re.Match[str]) -> str:
+        tag = match.group(0)
+        if re.search(r'\bid\s*=\s*["\']main["\']', tag, re.I):
+            return tag
+        return _set_attribute(tag, "id", "main")
+
+    return re.sub(r'<main\b[^>]*>', add_main_id, text, count=1, flags=re.I)
 
 
-def ensure_image_dimensions(text: str) -> str:
+def ensure_image_dimensions(text: str, dimensions: dict[str, tuple[int, int]] | None = None) -> str:
+    dims = project_dimensions() if dimensions is None else dimensions
+
     def repl(match: re.Match[str]) -> str:
         tag = match.group(0)
         src_match = re.search(r'src="[^"]*assets/projects/([^/".]+)\.(?:webp|png|svg)"', tag, re.I)
         slug = src_match.group(1) if src_match else ""
-        width, height = PROJECT_DIMENSIONS.get(slug, (1200, 720))
-        if re.search(r'\swidth="[^"]*"', tag, re.I):
-            tag = re.sub(r'\swidth="[^"]*"', f' width="{width}"', tag, count=1, flags=re.I)
-        else:
-            tag = tag[:-1] + f' width="{width}">'
-        if re.search(r'\sheight="[^"]*"', tag, re.I):
-            tag = re.sub(r'\sheight="[^"]*"', f' height="{height}"', tag, count=1, flags=re.I)
-        else:
-            tag = tag[:-1] + f' height="{height}">'
-        if 'decoding=' not in tag:
-            tag = tag[:-1] + ' decoding="async">'
-        return tag
+        width, height = dims.get(slug, (1200, 720))
+        tag = _set_attribute(tag, "width", str(width))
+        tag = _set_attribute(tag, "height", str(height))
+        return _set_attribute(tag, "decoding", "async")
     return re.sub(r'<img\b[^>]+src="[^"]*assets/projects/[^"]+"[^>]*>', repl, text, flags=re.I)
 
 
-def project_schema(rel: str, text: str, url: str) -> str | None:
-    entry = PROJECT_BY_REL.get(rel)
+def project_by_rel(data: dict | None = None) -> dict[str, tuple[dict, str]]:
+    projects = (project_data() if data is None else data)["projects"]
+    result: dict[str, tuple[dict, str]] = {}
+    for project in projects:
+        result[f"projects/{project['slug']}/index.html"] = (project, "zh")
+        result[f"en/projects/{project['slug']}/index.html"] = (project, "en")
+    return result
+
+
+def project_schema(rel: str, text: str, url: str, data: dict | None = None) -> str | None:
+    entry = project_by_rel(data).get(rel)
     if not entry:
         return None
     project, locale = entry
@@ -653,8 +785,36 @@ def project_schema(rel: str, text: str, url: str) -> str | None:
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + '</script>'
 
 
-def transform(path: Path, text: str) -> str:
-    rel = path.relative_to(SITE).as_posix()
+def contact_schema(rel: str, text: str, url: str, data: dict | None = None) -> str | None:
+    if rel not in {"contact/index.html", "en/contact/index.html"}:
+        return None
+    locale = "en" if rel.startswith("en/") else "zh"
+    site_url = ((project_data() if data is None else data).get("site_url") or SITE_URL).rstrip("/")
+    payload = {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "name": title(text),
+        "url": url,
+        "description": description(text),
+        "inLanguage": "en" if locale == "en" else "zh-Hant-TW",
+        "isPartOf": {
+            "@type": "WebSite",
+            "url": site_url + ("/en/" if locale == "en" else "/"),
+            "name": "Yu | Engineering × Data × AI Portfolio" if locale == "en" else "Yu｜Engineering × Data × AI Portfolio",
+        },
+    }
+    return '<script type="application/ld+json">' + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + '</script>'
+
+
+def transform(
+    path: Path,
+    text: str,
+    *,
+    data: dict | None = None,
+    dimensions: dict[str, tuple[int, int]] | None = None,
+    site: Path = SITE,
+) -> str:
+    rel = path.relative_to(site).as_posix()
     if rel == "404.html":
         return ensure_accessibility(harden_blank_links(text))
 
@@ -665,15 +825,18 @@ def transform(path: Path, text: str) -> str:
         og_title = property_attr(text, "og:title") or title(text)
         og_desc = property_attr(text, "og:description") or description(text)
         og_image = property_attr(text, "og:image") or "https://yoya9933.page/assets/og-image.png"
+        text = ensure_meta(text, "og:title", og_title, prop=True)
+        text = ensure_meta(text, "og:description", og_desc, prop=True)
+        text = ensure_meta(text, "og:image", og_image, prop=True)
         text = ensure_meta(text, "og:url", url, prop=True)
         text = ensure_meta(text, "og:locale", locale, prop=True)
         text = ensure_meta(text, "twitter:card", "summary_large_image")
         text = ensure_meta(text, "twitter:title", og_title)
         text = ensure_meta(text, "twitter:description", og_desc)
         text = ensure_meta(text, "twitter:image", og_image)
-        text = ensure_hreflang(text, path, url)
-        schema = project_schema(rel, text, url)
-        if schema and '"@type":"CreativeWork"' not in text:
+        text = ensure_hreflang(text, path, url, site=site, data=data)
+        schema = project_schema(rel, text, url, data) or contact_schema(rel, text, url, data)
+        if schema and '"@type":"CreativeWork"' not in text and '"@type":"ContactPage"' not in text:
             text = add_before_head_end(text, schema)
         if rel in {"index.html", "en/index.html"}:
             text = ensure_meta(text, "author", "Yu")
@@ -687,26 +850,17 @@ def transform(path: Path, text: str) -> str:
 
     text = ensure_accessibility(text)
     text = harden_blank_links(text)
-    text = ensure_image_dimensions(text)
+    text = ensure_image_dimensions(text, dimensions)
     return text
 
-
-# Inlined from the former standalone renderer module.
-from datetime import datetime
-from html import escape
-from pathlib import Path
-from zoneinfo import ZoneInfo
-import json
-import os
-import re
-import subprocess
-
-from common import ROOT, SITE, SEMVER_RE, env_int, expected_environment, insert_before_head_end
 
 VERSION_FILE = ROOT / "VERSION"
 REPOSITORY = "https://github.com/yoya9933/yoya9933.github.io"
 SITE_URL = "https://yoya9933.page"
-BUILD_TIMEZONE = ZoneInfo("Asia/Taipei")
+try:
+    BUILD_TIMEZONE = ZoneInfo("Asia/Taipei")
+except ZoneInfoNotFoundError:
+    BUILD_TIMEZONE = timezone(timedelta(hours=8), "Asia/Taipei")
 ASSET_REF_RE = re.compile(
     r'(?P<prefix>\b(?:href|src)=")(?P<url>[^"?#]+\.(?:css|js))(?P<query>\?[^"#]*)?(?P<fragment>#[^"]*)?(?P<suffix>")',
     re.I,
@@ -756,7 +910,31 @@ def version_asset_refs(text: str, version: str) -> str:
     return ASSET_REF_RE.sub(replace, text)
 
 
-def footer_version(version: str, commit: str) -> str:
+SITE_VERSION_RE = re.compile(
+    r'<span\b[^>]*\bclass\s*=\s*["\'][^"\']*\bsite-version\b[^"\']*["\'][^>]*>',
+    re.IGNORECASE,
+)
+SPAN_TAG_RE = re.compile(r'<span\b[^>]*>|</span\s*>', re.IGNORECASE)
+
+
+def strip_site_version(text: str) -> str:
+    while True:
+        match = SITE_VERSION_RE.search(text)
+        if not match:
+            return text
+        depth = 0
+        end = None
+        for tag in SPAN_TAG_RE.finditer(text, match.start()):
+            depth += -1 if tag.group(0).startswith("</") else 1
+            if depth == 0:
+                end = tag.end()
+                break
+        if end is None:
+            return text
+        text = text[: match.start()] + text[end:]
+
+
+def footer_version(version: str, commit: str, locale: str = "zh") -> str:
     changelog_url = "/changelog/"
     if commit == "local":
         commit_url = REPOSITORY
@@ -764,8 +942,9 @@ def footer_version(version: str, commit: str) -> str:
     else:
         commit_url = f"{REPOSITORY}/commit/{commit}"
         commit_label = commit[:7]
+    label = "Website version" if locale == "en" else "網站版本"
     return (
-        '<span class="site-version" role="group" aria-label="Website version">'
+        f'<span class="site-version" role="group" aria-label="{label}">'
         f'<a href="{changelog_url}">v{escape(version)}</a>'
         '<span aria-hidden="true">·</span>'
         f'<a href="{commit_url}" target="_blank" rel="noopener noreferrer">{escape(commit_label)}</a>'
@@ -774,11 +953,12 @@ def footer_version(version: str, commit: str) -> str:
 
 
 def inject_footer(text: str, version: str, commit: str) -> str:
-    text = re.sub(r'<span class="site-version"[^>]*>.*?</span>', '', text, flags=re.I | re.S)
+    text = strip_site_version(text)
     marker = "</div></footer>"
     if marker not in text:
         return text
-    return text.replace(marker, footer_version(version, commit) + marker, 1)
+    locale = "en" if re.search(r'<html\b[^>]*\blang\s*=\s*["\']en\b', text, re.I) else "zh"
+    return text.replace(marker, footer_version(version, commit, locale) + marker, 1)
 
 
 def build_payload() -> tuple[str, str, dict[str, object]]:
@@ -836,8 +1016,9 @@ def main() -> None:
     pages[changelog_path] = changelog_html
 
     version, commit, version_info = build_payload()
+    dimensions = project_dimensions(SITE, data)
     for path, text in pages.items():
-        text = transform(path, text)
+        text = transform(path, text, data=data, dimensions=dimensions, site=SITE)
         text = transform_html(text, path, version, commit)
         pages[path] = inject_meta(text)
 

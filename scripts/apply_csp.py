@@ -12,9 +12,10 @@ from common import SITE
 
 
 CSP_META_RE = re.compile(
-    r'<meta\s+http-equiv=["\']Content-Security-Policy["\'][^>]*>',
+    r'<meta\b(?=[^>]*\bhttp-equiv\s*=\s*["\']Content-Security-Policy["\'])[^>]*>',
     re.IGNORECASE,
 )
+CONTENT_ATTR_RE = re.compile(r'\bcontent\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', re.IGNORECASE)
 INLINE_SCRIPT_RE = re.compile(
     r'<script\b(?![^>]*\bsrc\s*=)[^>]*>(.*?)</script>',
     re.IGNORECASE | re.DOTALL,
@@ -69,6 +70,27 @@ ALLOWED_EXTERNAL = {
     "connect": set(), "media": set(), "frame": set(), "manifest": set(),
 }
 NETWORK_JS_RE = re.compile(r"\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b")
+CSS_URL_RE = re.compile(r'url\(\s*(["\']?)([^)"\']+)\1\s*\)', re.IGNORECASE)
+CSS_IMPORT_RE = re.compile(r'@import\s+(["\']?)([^"\';]+)\1', re.IGNORECASE)
+
+
+def meta_content(meta: str) -> str | None:
+    match = CONTENT_ATTR_RE.search(meta)
+    if not match:
+        return None
+    return match.group(1) if match.group(1) is not None else match.group(2)
+
+
+def resource_issue(kind: str, value: str, allowed: set[str] | None) -> str | None:
+    cleaned = value.strip()
+    parsed = urlparse(cleaned)
+    if parsed.scheme and parsed.scheme not in {"http", "https"}:
+        return f"unapproved {kind} resource scheme '{parsed.scheme}:': {value}"
+    if parsed.scheme in {"http", "https"} or cleaned.startswith("//"):
+        host = (parsed.hostname or "").lower()
+        if not host or allowed is None or host not in allowed:
+            return f"unapproved external {kind} resource: {value}"
+    return None
 
 
 class ResourceParser(HTMLParser):
@@ -114,11 +136,10 @@ def check() -> int:
             errors.append(f"{rel}: expected exactly one CSP meta, found {len(metas)}")
             continue
         meta = metas[0]
-        content_match = re.search(r'content="([^"]*)"', meta, flags=re.IGNORECASE)
-        if not content_match:
+        actual = meta_content(meta)
+        if actual is None:
             errors.append(f"{rel}: CSP meta has no content attribute")
             continue
-        actual = content_match.group(1)
         without_meta = CSP_META_RE.sub("", text)
         if actual != build_policy(without_meta):
             errors.append(f"{rel}: CSP policy does not match generated strict policy")
@@ -135,17 +156,20 @@ def check() -> int:
         parser = ResourceParser()
         parser.feed(text)
         for kind, value in parser.resources:
-            parsed = urlparse(value)
-            host = (parsed.hostname or "").lower() if parsed.scheme in {"http", "https"} else None
-            if host and host not in ALLOWED_EXTERNAL[kind]:
-                errors.append(f"{rel}: unapproved external {kind} resource: {value}")
+            issue = resource_issue(kind, value, ALLOWED_EXTERNAL[kind])
+            if issue:
+                errors.append(f"{rel}: {issue}")
 
     for css in sorted(SITE.rglob("*.css")):
         text = css.read_text(encoding="utf-8")
-        if re.search(r'@import\s+(?:url\()?\s*["\']?https?://', text, flags=re.IGNORECASE):
-            errors.append(f"{css.relative_to(SITE)}: external CSS import is not allowed")
-        if re.search(r'url\(\s*["\']?https?://', text, flags=re.IGNORECASE):
-            errors.append(f"{css.relative_to(SITE)}: external CSS URL is not allowed")
+        values = [match.group(2) for match in CSS_URL_RE.finditer(text)]
+        values += [match.group(2) for match in CSS_IMPORT_RE.finditer(text)]
+        reported: set[str] = set()
+        for value in values:
+            issue = resource_issue("CSS", value, None)
+            if issue and issue not in reported:
+                reported.add(issue)
+                errors.append(f"{css.relative_to(SITE)}: {issue}")
     for js in sorted(SITE.rglob("*.js")):
         if NETWORK_JS_RE.search(js.read_text(encoding="utf-8")):
             errors.append(f"{js.relative_to(SITE)}: runtime network API detected while connect-src is none")

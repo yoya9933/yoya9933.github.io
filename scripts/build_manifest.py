@@ -47,8 +47,15 @@ def check() -> int:
         print("version.json is missing", file=sys.stderr)
         return 2
 
-    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    version = json.loads(VERSION_PATH.read_text(encoding="utf-8"))
+    try:
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        version = json.loads(VERSION_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"Build manifest checks failed: unreadable metadata: {exc}")
+        return 1
+    if not isinstance(manifest, dict) or not isinstance(version, dict):
+        print("Build manifest checks failed: metadata must be JSON objects")
+        return 1
     for key in ("version", "commit", "build_time", "environment"):
         if manifest.get(key) != version.get(key):
             errors.append(f"manifest {key} does not match version.json")
@@ -58,6 +65,7 @@ def check() -> int:
         errors.append("manifest files is not a list")
         entries = []
 
+    site_root = SITE.resolve()
     paths: set[str] = set()
     total_bytes = 0
     for entry in entries:
@@ -68,8 +76,15 @@ def check() -> int:
         if not isinstance(rel, str) or not rel or rel == "build-manifest.json" or rel in paths:
             errors.append(f"invalid/duplicate manifest path: {rel!r}")
             continue
+        rel_path = Path(rel)
+        if rel_path.is_absolute() or ".." in rel_path.parts or "\\" in rel:
+            errors.append(f"unsafe manifest path: {rel!r}")
+            continue
         paths.add(rel)
-        path = SITE / rel
+        path = (SITE / rel_path).resolve()
+        if not path.is_relative_to(site_root):
+            errors.append(f"manifest path escapes site root: {rel!r}")
+            continue
         if not path.is_file():
             errors.append(f"manifest file is missing: {rel}")
             continue
