@@ -10,7 +10,7 @@ import os
 import re
 import sys
 
-from common import ROOT, SITE, SEMVER_RE, case_output, case_url, env_int, expected_environment, load_projects, png_dimensions, project_image, selected_projects
+from common import ROOT, SITE, SEMVER_RE, case_output, case_url, env_int, expected_environment, load_projects, png_dimensions, project_image, selected_projects, webp_dimensions
 
 DATA = load_projects()
 PROJECTS = DATA["projects"]
@@ -69,29 +69,25 @@ class RefParser(HTMLParser):
                 self.refs.append((attr, value))
 
 
-def webp_dimensions(path: Path) -> tuple[int, int] | None:
-    try:
-        from PIL import Image
-        with Image.open(path) as image:
-            if image.format != "WEBP":
-                return None
-            return image.size
-    except (OSError, ValueError):
-        return None
-
-
-def performance_errors() -> list[str]:
+def performance_errors(site: Path = SITE, projects: list[dict] | None = None) -> list[str]:
     errors: list[str] = []
     dimensions: dict[str, tuple[int, int]] = {}
-    for project in PROJECTS:
+    for project in PROJECTS if projects is None else projects:
         slug = project["slug"]
-        size = png_dimensions(SITE / "assets" / "projects" / f"{slug}.png")
+        png = site / "assets" / "projects" / f"{slug}.png"
+        webp = site / "assets" / "projects" / f"{slug}.webp"
+        size = png_dimensions(png)
         if not size:
             errors.append(f"missing readable PNG dimensions for {slug}")
         else:
             dimensions[slug] = size
+        webp_size = webp_dimensions(webp)
+        if not webp_size:
+            errors.append(f"missing readable WebP dimensions for {slug}")
+        elif size and webp_size != size:
+            errors.append(f"PNG/WebP dimensions differ for {slug}: {size[0]}x{size[1]} vs {webp_size[0]}x{webp_size[1]}")
 
-    for html in sorted(SITE.rglob("*.html")):
+    for html in sorted(site.rglob("*.html")):
         text = html.read_text(encoding="utf-8")
         for match in re.finditer(r'<img\b[^>]*src="[^"]*assets/projects/([^/".]+)\.(?:webp|png|svg)"[^>]*>', text, re.I):
             slug, tag = match.group(1), match.group(0)
@@ -100,11 +96,11 @@ def performance_errors() -> list[str]:
                 continue
             width, height = size
             if f'width="{width}"' not in tag or f'height="{height}"' not in tag:
-                errors.append(f"intrinsic dimensions mismatch for {slug} in {html.relative_to(SITE)}; expected {width}x{height}")
+                errors.append(f"intrinsic dimensions mismatch for {slug} in {html.relative_to(site)}; expected {width}x{height}")
             if 'decoding="async"' not in tag:
-                errors.append(f"async decoding missing for {slug} in {html.relative_to(SITE)}")
+                errors.append(f"async decoding missing for {slug} in {html.relative_to(site)}")
 
-    profile_path = SITE / "assets" / "profile.webp"
+    profile_path = site / "assets" / "profile.webp"
     size = webp_dimensions(profile_path)
     if not size:
         errors.append("local profile image is missing or invalid WebP: assets/profile.webp")
@@ -112,7 +108,7 @@ def performance_errors() -> list[str]:
         errors.append(f"profile image must match the full 428x592 portrait: {size[0]}x{size[1]}")
 
     for rel, src in (("index.html", "assets/profile.webp"), ("en/index.html", "../assets/profile.webp")):
-        path = SITE / rel
+        path = site / rel
         if not path.is_file():
             continue
         match = re.search(rf'<img\b[^>]*src="{re.escape(src)}"[^>]*>', path.read_text(encoding="utf-8"), re.I)
@@ -125,7 +121,7 @@ def performance_errors() -> list[str]:
         if 'decoding="async"' not in tag:
             errors.append(f"profile image async decoding missing from {rel}")
 
-    css = SITE / "assets" / "styles.css"
+    css = site / "assets" / "styles.css"
     if not css.is_file():
         errors.append("deployed styles.css missing")
     else:
@@ -176,22 +172,26 @@ def observability_errors() -> list[str]:
     return errors
 
 
-def resolve_local(source: Path, value: str) -> Path | None:
+def resolve_local(source: Path, value: str, site: Path = SITE) -> Path | None:
     parsed = urlparse(value)
     if parsed.scheme in {"http", "https", "mailto", "tel", "data", "javascript"} or value.startswith("//"):
         return None
     path = parsed.path
     if not path or path.startswith("#"):
         return None
+    site_root = site.resolve()
     if path.startswith("/"):
-        candidate = SITE / path.lstrip("/")
+        candidate = site_root / path.lstrip("/")
     else:
-        candidate = source.parent / path
+        candidate = source.resolve().parent / path
     if path.endswith("/"):
         candidate = candidate / "index.html"
     elif candidate.is_dir():
         candidate = candidate / "index.html"
-    return candidate.resolve()
+    resolved = candidate.resolve()
+    if not resolved.is_relative_to(site_root):
+        raise ValueError(f"local reference escapes site root: {value}")
+    return resolved
 
 
 def is_local_static_asset(value: str) -> bool:
@@ -289,7 +289,11 @@ def main() -> int:
                         f"local CSS/JS reference is not cache-busted with v={VERSION} "
                         f"in {rel}: {ref}"
                     )
-            target = resolve_local(html, ref)
+            try:
+                target = resolve_local(html, ref, SITE)
+            except ValueError:
+                errors.append(f"local reference escapes site root in {rel}: {ref}")
+                continue
             if target is not None and not target.exists():
                 errors.append(f"broken local reference in {rel}: {ref}")
 

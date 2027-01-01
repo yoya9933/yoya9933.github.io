@@ -562,8 +562,8 @@
         "en": "Chuhe Xiangqi | Online Chinese Chess"
       },
       "card_description": {
-        "zh": "已上線的多人中國象棋（v1.24.5），支援標準象棋、揭棋、單機 AI 3.2.1、棋鐘 2.0、棋譜回放與沙盤推演；伺服器權威驗證棋步並以 WebSocket 同步，附單元與多人端對端測試。",
-        "en": "A live multiplayer Xiangqi site (v1.24.5) with standard Xiangqi, Jieqi, solo AI 3.2.1, Chess Clock 2.0, replay, and sandbox mode; server-validated moves, WebSocket sync, and unit/E2E tests."
+        "zh": "已上線的多人中國象棋（v1.24.6），支援標準象棋、揭棋、單機 AI 3.2.1、棋鐘 2.0、棋譜回放與沙盤推演；伺服器權威驗證棋步並以 WebSocket 同步，附單元與多人端對端測試。",
+        "en": "A live multiplayer Xiangqi site (v1.24.6) with standard Xiangqi, Jieqi, solo AI 3.2.1, Chess Clock 2.0, replay, and sandbox mode; server-validated moves, WebSocket sync, and unit/E2E tests."
       },
       "tags": {
         "zh": [

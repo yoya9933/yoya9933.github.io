@@ -19,5 +19,11 @@ jobs:
       - name: Install build dependencies
         uses: ./.github/actions/setup-build-dependencies
 
+      - name: Run Python script tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run browser behavior tests
+        run: node --test tests/*.test.mjs
+
       - name: Build and validate allowlisted site
         run: bash scripts/build_site.sh

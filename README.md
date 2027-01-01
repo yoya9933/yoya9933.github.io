@@ -26,7 +26,7 @@ Selected Work（共 13 件，三案旗艦領銜）：
 5. **加班管理與行政彙整系統**（成大教發中心實際使用 · [公開分支](https://github.com/yoya9933/yoya9933.github.io/tree/overtime-management-system) · [Case Study](https://yoya9933.page/projects/overtime-management/)）
 6. **成大水利系學分與畢業規劃地圖（NCKU Credit Map）**（[公開 Demo](https://yoya9933.page/ncku-credit-map/) · [GitHub](https://github.com/yoya9933/ncku-credit-map)）
 7. **AutoVote 股東投票紀錄整理**（Google 登入、集保既有投票查詢與電投圖匯出 · [Case Study](https://yoya9933.page/projects/autovote/)）
-8. **楚河棋局｜線上中國象棋**（v1.24.5 · 揭棋、單機 AI 3.2.1 與棋鐘 2.0 · [線上遊玩](https://chuhe-xiangqi-online.sean8411.workers.dev) · [GitHub](https://github.com/yoya9933/chess-online)）
+8. **楚河棋局｜線上中國象棋**（v1.24.6 · 揭棋、單機 AI 3.2.1 與棋鐘 2.0 · [線上遊玩](https://chuhe-xiangqi-online.sean8411.workers.dev) · [GitHub](https://github.com/yoya9933/chess-online)）
 9. **Reliable AI Media Automation Pipeline**（[GitHub](https://github.com/yoya9933/autovideos) · [Case Study](https://yoya9933.page/projects/ai-media-pipeline/)）
 10. **Neon Arena｜即時多人德州撲克**（Durable Objects + GTO AI 補位 · [線上遊玩](https://neon-arena-holdem.sean8411.workers.dev/) · [Case Study](https://yoya9933.page/projects/neon-arena/)）
 11. **雀華 · 台灣十六張麻將**（2.5D PixiJS v8 + 3D 捨牌特效 + 進階防守 AI · [線上遊玩](https://taiwan-mahjong-online.sean8411.workers.dev/) · [GitHub](https://github.com/yoya9933/taiwan-mahjong-online)）

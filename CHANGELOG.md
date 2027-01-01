@@ -2,6 +2,13 @@
 
 網站版本遵循 Semantic Versioning（SemVer）：`MAJOR.MINOR.PATCH`。
 
+## v1.8.46 — 2027-01-01
+
+- 修正建置與檢查腳本的邊界容錯：WebP 尺寸改以純 Python 解析（無 Pillow 也能檢查）、拒絕跳脫站點根目錄的本機引用與 manifest 路徑、CSP meta 容忍屬性順序並檢查 protocol-relative／`data:` 資源、manifest JSON 容錯、頁尾版本注入可重複執行，以及無 tzdata 環境的時區備援。
+- 強化無障礙與列印樣式：404 頁補上 skip link 與唯一 `h1`、主要內容加上 `id="main"`，列印時隱藏導覽與工具列並保留 CV A4 版型。
+- 校正雙語案例文案與版本：`chess` 同步至 v1.24.6 並補齊英文限定語、移除加班管理重複句、同步大倉 CMS 英文第 4 張卡片與架構圖說明、修正台灣麻將「自動摸切」。
+- 新增可在 Windows 離線執行的 Python `unittest` 與 Node `node --test` 測試（19 + 6 項），並納入 Site Quality CI。
+
 ## v1.8.45 — 2027-01-01
 
 - 新增第 13 件代表專案「水海基金會官網 (`shuihai-foundation`)」，收錄財團法人成大水利海洋研究發展文教基金會 9 個 SSR 公開頁面、6 項獎學金辦法、6 大管理模組、Cloudflare Workers + D1（4 份 SQL 遷移／8 張表、原子排序與樂觀鎖）+ R2 附件驗證與 Miniflare 自動化測試。
