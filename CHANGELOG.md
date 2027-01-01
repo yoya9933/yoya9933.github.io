@@ -2,6 +2,12 @@
 
 網站版本遵循 Semantic Versioning（SemVer）：`MAJOR.MINOR.PATCH`。
 
+## v1.8.45 — 2027-01-01
+
+- 新增第 13 件代表專案「水海基金會官網 (`shuihai-foundation`)」，收錄財團法人成大水利海洋研究發展文教基金會 9 個 SSR 公開頁面、6 項獎學金辦法、6 大管理模組、Cloudflare Workers + D1（4 份 SQL 遷移／8 張表、原子排序與樂觀鎖）+ R2 附件驗證與 Miniflare 自動化測試。
+- 補齊 `shuihai-foundation` 中英文 Case Study、`public_site_capture` 截圖設定與備援架構 SVG（`assets/projects/shuihai-foundation.svg`）。
+- 同步更新中英文首頁「我平常在做的事」、雙語 CV 來源、`README.md` 專案總覽與 `scripts/check_site.py` 13 件專案檢查。
+
 ## v1.8.44 — 2026-12-17
 
 - 截圖產製流程清除過期 PNG／WebP 輸出並驗證 PNG 尺寸，確保發布的預覽圖為最新版本（PR #79）。

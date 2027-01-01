@@ -17,7 +17,7 @@
 
 ## 代表內容
 
-Selected Work（共 12 件，三案旗艦領銜）：
+Selected Work（共 13 件，三案旗艦領銜）：
 
 1. **浮標資料分析與航道風險評估平台**（海洋 LSTM 研究後續實作 · [GitHub](https://github.com/yoya9933/Buoy-data-analysis-V2) · [Case Study](https://yoya9933.page/projects/buoy/)）
 2. **成大教務 FAQ 智慧問答系統**（成大官方服務 · BM25 + BGE-M3 / Ollama · [Case Study](https://yoya9933.page/projects/academic-faq-chatbot/)）
@@ -31,6 +31,7 @@ Selected Work（共 12 件，三案旗艦領銜）：
 10. **Neon Arena｜即時多人德州撲克**（Durable Objects + GTO AI 補位 · [線上遊玩](https://neon-arena-holdem.sean8411.workers.dev/) · [Case Study](https://yoya9933.page/projects/neon-arena/)）
 11. **雀華 · 台灣十六張麻將**（2.5D PixiJS v8 + 3D 捨牌特效 + 進階防守 AI · [線上遊玩](https://taiwan-mahjong-online.sean8411.workers.dev/) · [GitHub](https://github.com/yoya9933/taiwan-mahjong-online)）
 12. **工程違約金風險評估工具**（824 件工程違約金判決 AI 標註 · Logistic / Ridge / Lasso + RAG Top-5 · [GitHub](https://github.com/yoya9933/liquidated-damages-risk-tool) · [Case Study](https://yoya9933.page/projects/liquidated-damages-risk-tool/)）
+13. **水海基金會官網**（財團法人成大水利海洋研究發展文教基金會 · Cloudflare Workers + D1 + R2 CMS · [正式網站](https://foundation-a-scholarships-2026.ncku-9946.chatgpt.site/) · [GitHub](https://github.com/yoya9933/shuihai-foundation) · [Case Study](https://yoya9933.page/projects/shuihai-foundation/)）
 
 另提供中英文首頁、Case Study、Contact 與建置時產生的雙語 CV PDF。
 
