@@ -14,6 +14,7 @@ from common import ROOT, SITE, SEMVER_RE, case_output, case_url, env_int, expect
 
 DATA = load_projects()
 PROJECTS = DATA["projects"]
+SITE_URL_DEFAULT = "https://yoya9933.page"
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 CHANGELOG_TEXT = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 RELEASE_VERSIONS = re.findall(r"^##\s+v(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)\s+[—-]", CHANGELOG_TEXT, re.MULTILINE)
@@ -67,6 +68,325 @@ class RefParser(HTMLParser):
             value = data.get(attr)
             if value:
                 self.refs.append((attr, value))
+
+
+class SeoParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.html_langs: list[str] = []
+        self.titles: list[str] = []
+        self.h1_count = 0
+        self.descriptions: list[str] = []
+        self.robots: list[str] = []
+        self.canonicals: list[str] = []
+        self.alternates: list[tuple[str, str]] = []
+        self.og: dict[str, list[str]] = {}
+        self.twitter: dict[str, list[str]] = {}
+        self.json_ld: list[str] = []
+        self._title_parts: list[str] | None = None
+        self._json_ld_parts: list[str] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag = tag.lower()
+        data = {key.lower(): (value or "") for key, value in attrs}
+        if tag == "html":
+            self.html_langs.append(data.get("lang", "").strip())
+        elif tag == "title":
+            self._title_parts = []
+        elif tag == "h1":
+            self.h1_count += 1
+        elif tag == "meta":
+            name = data.get("name", "").strip().lower()
+            prop = data.get("property", "").strip().lower()
+            content = data.get("content", "").strip()
+            if name == "description":
+                self.descriptions.append(content)
+            elif name == "robots":
+                self.robots.append(content)
+            elif name.startswith("twitter:"):
+                self.twitter.setdefault(name, []).append(content)
+            if prop.startswith("og:"):
+                self.og.setdefault(prop, []).append(content)
+        elif tag == "link":
+            rels = {part.lower() for part in data.get("rel", "").split()}
+            if "canonical" in rels:
+                self.canonicals.append(data.get("href", "").strip())
+            hreflang = data.get("hreflang", "").strip()
+            if "alternate" in rels and hreflang:
+                self.alternates.append((hreflang, data.get("href", "").strip()))
+        elif tag == "script" and data.get("type", "").strip().lower() == "application/ld+json":
+            self._json_ld_parts = []
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.lower()
+        if tag == "title" and self._title_parts is not None:
+            self.titles.append(" ".join("".join(self._title_parts).split()))
+            self._title_parts = None
+        elif tag == "script" and self._json_ld_parts is not None:
+            self.json_ld.append("".join(self._json_ld_parts))
+            self._json_ld_parts = None
+
+    def handle_data(self, data: str) -> None:
+        if self._title_parts is not None:
+            self._title_parts.append(data)
+        if self._json_ld_parts is not None:
+            self._json_ld_parts.append(data)
+
+
+def _json_ld_errors(block: str, rel: str, expect_en: bool) -> list[str]:
+    errors: list[str] = []
+    try:
+        payload = json.loads(block)
+    except json.JSONDecodeError as exc:
+        return [f"{rel}: invalid JSON-LD: {exc}"]
+    if not isinstance(payload, dict):
+        return [f"{rel}: JSON-LD must be a JSON object"]
+    context = payload.get("@context")
+    if not isinstance(context, str) or not re.fullmatch(r"https?://schema\.org/?", context):
+        errors.append(f"{rel}: JSON-LD @context must reference schema.org")
+    if "@graph" in payload:
+        nodes = payload["@graph"]
+        if not isinstance(nodes, list) or not nodes:
+            errors.append(f"{rel}: JSON-LD @graph must be a non-empty list")
+            return errors
+    else:
+        nodes = [payload]
+    for node in nodes:
+        if not isinstance(node, dict) or not isinstance(node.get("@type"), str) or not node["@type"].strip():
+            errors.append(f"{rel}: JSON-LD node is missing @type")
+            continue
+        if "@type" in node:
+            for container in ("inLanguage",):
+                language = node.get(container)
+                if isinstance(language, str):
+                    if expect_en and language != "en":
+                        errors.append(f"{rel}: JSON-LD inLanguage {language!r} does not match en page")
+                    elif not expect_en and not language.startswith("zh-Hant"):
+                        errors.append(f"{rel}: JSON-LD inLanguage {language!r} does not match zh-Hant page")
+    return errors
+
+
+def _local_url_exists(site: Path, site_url: str, url: str) -> bool:
+    parsed = urlparse(url)
+    normalized = site_url.rstrip("/")
+    if not url.startswith(normalized):
+        return False
+    path = parsed.path.lstrip("/")
+    if not path:
+        candidate = site / "index.html"
+    else:
+        candidate = site / path
+        if url.endswith("/") or candidate.is_dir():
+            candidate = candidate / "index.html"
+    try:
+        resolved = candidate.resolve()
+    except OSError:
+        return False
+    return resolved.is_relative_to(site.resolve()) and resolved.is_file()
+
+
+def _seo_pair_errors(
+    site: Path,
+    site_url: str,
+    zh_rel: str,
+    en_rel: str,
+    zh_route: str,
+    en_route: str,
+    parsed_pages: dict[str, SeoParser],
+) -> list[str]:
+    errors: list[str] = []
+    zh_path, en_path = site / zh_rel, site / en_rel
+    if not zh_path.is_file() and not en_path.is_file():
+        return errors
+    if not zh_path.is_file() or not en_path.is_file():
+        missing = zh_rel if not zh_path.is_file() else en_rel
+        return [f"{missing}: missing bilingual counterpart page"]
+    zh_url, en_url = site_url.rstrip("/") + zh_route, site_url.rstrip("/") + en_route
+    zh_parser, en_parser = parsed_pages[zh_rel], parsed_pages[en_rel]
+    for rel, parser, expected_url, lang_tag in (
+        (zh_rel, zh_parser, zh_url, "zh-Hant"),
+        (en_rel, en_parser, en_url, "en"),
+    ):
+        if parser.canonicals != [expected_url]:
+            errors.append(f"{rel}: canonical must be {expected_url}")
+        alternates = dict(parser.alternates)
+        if alternates.get("zh-Hant") != zh_url:
+            errors.append(f"{rel}: missing hreflang=zh-Hant link to {zh_url}")
+        if alternates.get("en") != en_url:
+            errors.append(f"{rel}: missing hreflang=en link to {en_url}")
+        if alternates.get("x-default") != zh_url:
+            errors.append(f"{rel}: missing hreflang=x-default link to {zh_url}")
+        if not parser.html_langs:
+            errors.append(f"{rel}: missing <html lang>")
+        elif lang_tag == "en" and parser.html_langs[0] != "en":
+            errors.append(f"{rel}: en page must declare <html lang=\"en\">")
+        elif lang_tag == "zh-Hant" and not parser.html_langs[0].startswith("zh-Hant"):
+            errors.append(f"{rel}: zh page must declare a zh-Hant <html lang>")
+    zh_image = zh_parser.og.get("og:image", [])
+    en_image = en_parser.og.get("og:image", [])
+    if len(zh_image) == 1 and len(en_image) == 1 and zh_image[0] and zh_image[0] != en_image[0]:
+        errors.append(f"{zh_rel}/{en_rel}: bilingual pages use different og:image values")
+    if zh_parser.og.get("og:locale") != ["zh_TW"]:
+        errors.append(f"{zh_rel}: og:locale must be zh_TW")
+    if en_parser.og.get("og:locale") != ["en_US"]:
+        errors.append(f"{en_rel}: og:locale must be en_US")
+    return errors
+
+
+def seo_errors(site: Path = SITE, data: dict | None = None) -> list[str]:
+    errors: list[str] = []
+    info = DATA if data is None else data
+    site_url = str(info.get("site_url", SITE_URL_DEFAULT)).rstrip("/")
+    expected_host = urlparse(site_url).netloc.lower()
+    parsed_pages: dict[str, SeoParser] = {}
+    seen_canonicals: dict[str, str] = {}
+
+    for html in sorted(site.rglob("*.html")):
+        rel = html.relative_to(site).as_posix()
+        parser = SeoParser()
+        parser.feed(html.read_text(encoding="utf-8"))
+        parsed_pages[rel] = parser
+
+        if len(parser.html_langs) != 1 or not parser.html_langs[0]:
+            errors.append(f"{rel}: expected exactly one non-empty <html lang>")
+        else:
+            lang = parser.html_langs[0]
+            if lang != "en" and not lang.startswith("zh-Hant"):
+                errors.append(f"{rel}: unsupported <html lang>={lang!r}")
+        if len(parser.titles) != 1 or not parser.titles[0]:
+            errors.append(f"{rel}: expected exactly one non-empty <title>")
+        if parser.h1_count != 1:
+            errors.append(f"{rel}: expected exactly one <h1>, found {parser.h1_count}")
+
+        if len(parser.canonicals) > 1:
+            errors.append(f"{rel}: expected at most one canonical link, found {len(parser.canonicals)}")
+        canonical = parser.canonicals[0] if len(parser.canonicals) == 1 else ""
+        noindex = any("noindex" in value.lower() for value in parser.robots)
+        if noindex:
+            if canonical:
+                errors.append(f"{rel}: noindex page must not declare a canonical URL")
+            continue
+        if not canonical:
+            errors.append(f"{rel}: missing canonical link")
+            continue
+        parsed_canonical = urlparse(canonical)
+        if (
+            parsed_canonical.scheme != "https"
+            or parsed_canonical.netloc.lower() != expected_host
+            or not parsed_canonical.path.startswith("/")
+        ):
+            errors.append(f"{rel}: canonical is not an absolute site URL: {canonical!r}")
+        if canonical in seen_canonicals:
+            errors.append(f"{rel}: canonical duplicates {seen_canonicals[canonical]}")
+        seen_canonicals[canonical] = rel
+        if not _local_url_exists(site, site_url, canonical):
+            errors.append(f"{rel}: canonical target does not exist in site: {canonical}")
+
+        page_lang = parser.html_langs[0] if parser.html_langs else ""
+        is_en = page_lang == "en" or parsed_canonical.path.startswith("/en/")
+        if page_lang == "en" and not parsed_canonical.path.startswith("/en/"):
+            errors.append(f"{rel}: en page canonical must live under /en/: {canonical}")
+        if page_lang.startswith("zh-Hant") and parsed_canonical.path.startswith("/en/"):
+            errors.append(f"{rel}: zh-Hant page canonical must not live under /en/: {canonical}")
+
+        if len(parser.descriptions) != 1 or not parser.descriptions[0]:
+            errors.append(f"{rel}: expected exactly one non-empty meta description")
+        for key in ("og:title", "og:description", "og:image", "og:url", "og:locale", "og:type"):
+            values = parser.og.get(key, [])
+            if len(values) != 1 or not values[0]:
+                errors.append(f"{rel}: expected exactly one non-empty {key} meta")
+        if parser.og.get("og:url") != [canonical]:
+            errors.append(f"{rel}: og:url must match canonical {canonical}")
+        expected_locale = "en_US" if is_en else "zh_TW"
+        og_locales = parser.og.get("og:locale", [])
+        if len(og_locales) == 1 and og_locales[0] != expected_locale:
+            errors.append(f"{rel}: og:locale must be {expected_locale} for this language")
+        for key in ("twitter:card", "twitter:title", "twitter:description", "twitter:image"):
+            values = parser.twitter.get(key, [])
+            if len(values) != 1 or not values[0]:
+                errors.append(f"{rel}: expected exactly one non-empty {key} meta")
+        for twitter_key, og_key in (
+            ("twitter:title", "og:title"),
+            ("twitter:description", "og:description"),
+            ("twitter:image", "og:image"),
+        ):
+            twitter_values = parser.twitter.get(twitter_key, [])
+            og_values = parser.og.get(og_key, [])
+            if len(twitter_values) == 1 and len(og_values) == 1 and twitter_values[0] != og_values[0]:
+                errors.append(f"{rel}: {twitter_key} must match {og_key}")
+
+        if not parser.alternates:
+            errors.append(f"{rel}: missing hreflang alternate links")
+        hreflang_keys = [key for key, _ in parser.alternates]
+        if len(hreflang_keys) != len(set(hreflang_keys)):
+            errors.append(f"{rel}: duplicate hreflang alternate entries")
+        alternates = dict(parser.alternates)
+        for key, href in parser.alternates:
+            if key not in {"zh-Hant", "en", "x-default"}:
+                errors.append(f"{rel}: unsupported hreflang value {key!r}")
+            parsed_href = urlparse(href)
+            if (
+                parsed_href.scheme != "https"
+                or parsed_href.netloc.lower() != expected_host
+                or not href.startswith(site_url)
+            ):
+                errors.append(f"{rel}: hreflang={key} is not an absolute site URL: {href!r}")
+            elif not _local_url_exists(site, site_url, href):
+                errors.append(f"{rel}: hreflang={key} target does not exist in site: {href}")
+        if "x-default" not in alternates:
+            errors.append(f"{rel}: missing hreflang=x-default")
+        if ("zh-Hant" in alternates) != ("en" in alternates):
+            errors.append(f"{rel}: hreflang zh-Hant and en must be declared together")
+
+        if not parser.json_ld:
+            errors.append(f"{rel}: missing JSON-LD structured data")
+        for block in parser.json_ld:
+            errors.extend(_json_ld_errors(block, rel, is_en))
+
+    pairs = [
+        ("index.html", "en/index.html", "/", "/en/"),
+        ("contact/index.html", "en/contact/index.html", "/contact/", "/en/contact/"),
+    ]
+    for project in info.get("projects", []):
+        slug = project.get("slug")
+        if isinstance(slug, str) and slug:
+            pairs.append((
+                f"projects/{slug}/index.html",
+                f"en/projects/{slug}/index.html",
+                case_url(project, "zh"),
+                case_url(project, "en"),
+            ))
+    for zh_rel, en_rel, zh_route, en_route in pairs:
+        errors.extend(
+            _seo_pair_errors(site, site_url, zh_rel, en_rel, zh_route, en_route, parsed_pages)
+        )
+    return errors
+
+
+def reference_errors(site: Path = SITE, version: str | None = None) -> list[str]:
+    errors: list[str] = []
+    expected_version = VERSION if version is None else version
+    for html in sorted(site.rglob("*.html")):
+        text = html.read_text(encoding="utf-8")
+        rel = html.relative_to(site)
+        parser = RefParser()
+        parser.feed(text)
+        for _, ref in parser.refs:
+            if is_local_static_asset(ref):
+                versions = parse_qs(urlparse(ref).query).get("v", [])
+                if versions != [expected_version]:
+                    errors.append(
+                        f"local CSS/JS reference is not cache-busted with v={expected_version} "
+                        f"in {rel}: {ref}"
+                    )
+            try:
+                target = resolve_local(html, ref, site)
+            except ValueError:
+                errors.append(f"local reference escapes site root in {rel}: {ref}")
+                continue
+            if target is not None and not target.exists():
+                errors.append(f"broken local reference in {rel}: {ref}")
+    return errors
 
 
 def performance_errors(site: Path = SITE, projects: list[dict] | None = None) -> list[str]:
@@ -254,7 +574,6 @@ def main() -> int:
 
     html_files = sorted(SITE.rglob("*.html"))
     version_meta = f'name="application-version" content="{VERSION}"'
-    seo_tokens = ('hreflang="x-default"', 'property="og:url"', 'property="og:locale"', 'name="twitter:title"', 'name="twitter:description"', 'name="twitter:image"')
     for html in html_files:
         text = html.read_text(encoding="utf-8")
         rel = html.relative_to(SITE)
@@ -263,10 +582,6 @@ def main() -> int:
                 errors.append(f"forbidden token {token!r} found in {rel}")
         if version_meta not in text:
             errors.append(f"website version metadata missing from {rel}")
-        if 'rel="canonical"' in text:
-            for token in seo_tokens:
-                if token not in text:
-                    errors.append(f"{rel}: missing {token}")
         if "<main" in text and ('class="skip-link"' not in text or not re.search(r'<main\b[^>]*id="main"', text, re.I)):
             errors.append(f"{rel}: missing skip-link/main target")
         if not (rel.parts and rel.parts[0] == "demos"):
@@ -279,23 +594,6 @@ def main() -> int:
         for tag in re.findall(r'<a\b[^>]*target="_blank"[^>]*>', text, re.I):
             if "noopener" not in tag or "noreferrer" not in tag:
                 errors.append(f"{rel}: unsafe target=_blank link")
-        parser = RefParser()
-        parser.feed(text)
-        for _, ref in parser.refs:
-            if is_local_static_asset(ref):
-                versions = parse_qs(urlparse(ref).query).get("v", [])
-                if versions != [VERSION]:
-                    errors.append(
-                        f"local CSS/JS reference is not cache-busted with v={VERSION} "
-                        f"in {rel}: {ref}"
-                    )
-            try:
-                target = resolve_local(html, ref, SITE)
-            except ValueError:
-                errors.append(f"local reference escapes site root in {rel}: {ref}")
-                continue
-            if target is not None and not target.exists():
-                errors.append(f"broken local reference in {rel}: {ref}")
 
     changelog_path = SITE / "changelog/index.html"
     if changelog_path.exists():
@@ -546,28 +844,6 @@ def main() -> int:
                     elif len(links) != 1 or links[0][0] != case_url(adjacent, locale) or escape(adjacent["title"][locale]) not in links[0][1]:
                         errors.append(f"incorrect {direction} link on {project['slug']} ({locale})")
 
-    localized_pairs = [("index.html", "en/index.html", "/", "/en/") , ("contact/index.html", "en/contact/index.html", "/contact/", "/en/contact/")]
-    for project in PROJECTS:
-        localized_pairs.append((
-            f"projects/{project['slug']}/index.html",
-            f"en/projects/{project['slug']}/index.html",
-            case_url(project, "zh"),
-            case_url(project, "en"),
-        ))
-    for zh_rel, en_rel, zh_route, en_route in localized_pairs:
-        zh_path, en_path = SITE / zh_rel, SITE / en_rel
-        if not zh_path.is_file() or not en_path.is_file():
-            continue
-        zh_text = zh_path.read_text(encoding="utf-8")
-        en_text = en_path.read_text(encoding="utf-8")
-        zh_url, en_url = DATA["site_url"].rstrip("/") + zh_route, DATA["site_url"].rstrip("/") + en_route
-        for locale, url, text, rel in (
-            ("zh-Hant", zh_url, zh_text, zh_rel), ("en", en_url, zh_text, zh_rel),
-            ("zh-Hant", zh_url, en_text, en_rel), ("en", en_url, en_text, en_rel),
-        ):
-            if f'hreflang="{locale}" href="{url}"' not in text:
-                errors.append(f"{rel}: missing hreflang={locale} link to {url}")
-
     for rel in ("index.html", "en/index.html"):
         home = (SITE / rel).read_text(encoding="utf-8")
         for section_id, variant in (("highlights", "achievements"), ("projects", "projects"), ("skills", "skills")):
@@ -648,6 +924,8 @@ def main() -> int:
         if token in demo or token in demo_js:
             errors.append(f"event demo exposes production identity: {token!r}")
 
+    errors.extend(reference_errors(SITE))
+    errors.extend(seo_errors(SITE, DATA))
     errors.extend(performance_errors())
     errors.extend(observability_errors())
 

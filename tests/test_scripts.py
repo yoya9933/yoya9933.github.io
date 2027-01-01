@@ -6,6 +6,7 @@ import hashlib
 import base64
 import io
 import json
+import shutil
 import struct
 import sys
 import tempfile
@@ -54,6 +55,66 @@ def make_webp(width: int, height: int, kind: str = "VP8X") -> bytes:
         data[26:28] = width.to_bytes(2, "little")
         data[28:30] = height.to_bytes(2, "little")
     return bytes(data)
+
+
+SITE_URL = "https://yoya9933.page"
+OG_IMAGE = SITE_URL + "/assets/og-image.png"
+
+
+def seo_page(
+    lang: str,
+    canonical: str,
+    alternates: list[tuple[str, str]],
+    og_locale: str,
+    *,
+    jsonld: str | None = None,
+    extra_head: str = "",
+    body: str = "<h1>Heading</h1>",
+    title: str = "Page title",
+    description: str = "Page description",
+) -> str:
+    alt_html = "".join(
+        f'<link rel="alternate" hreflang="{code}" href="{href}">' for code, href in alternates
+    )
+    if jsonld is None:
+        jsonld = json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "WebPage",
+                "name": title,
+                "url": canonical,
+                "inLanguage": "en" if lang == "en" else "zh-Hant-TW",
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+    ld_html = f'<script type="application/ld+json">{jsonld}</script>' if jsonld else ""
+    return (
+        f'<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8">'
+        f"<title>{title}</title>"
+        f'<meta name="description" content="{description}">'
+        f'<link rel="canonical" href="{canonical}">{alt_html}'
+        f'<meta property="og:type" content="website">'
+        f'<meta property="og:locale" content="{og_locale}">'
+        f'<meta property="og:title" content="{title}">'
+        f'<meta property="og:description" content="{description}">'
+        f'<meta property="og:url" content="{canonical}">'
+        f'<meta property="og:image" content="{OG_IMAGE}">'
+        f'<meta name="twitter:card" content="summary_large_image">'
+        f'<meta name="twitter:title" content="{title}">'
+        f'<meta name="twitter:description" content="{description}">'
+        f'<meta name="twitter:image" content="{OG_IMAGE}">'
+        f"{ld_html}{extra_head}</head><body>{body}</body></html>"
+    )
+
+
+def write_bilingual_home(site: Path) -> tuple[str, str]:
+    zh_url, en_url = SITE_URL + "/", SITE_URL + "/en/"
+    alternates = [("zh-Hant", zh_url), ("en", en_url), ("x-default", zh_url)]
+    (site / "en").mkdir(parents=True, exist_ok=True)
+    (site / "index.html").write_text(seo_page("zh-Hant-TW", zh_url, alternates, "zh_TW"), encoding="utf-8")
+    (site / "en" / "index.html").write_text(seo_page("en", en_url, alternates, "en_US"), encoding="utf-8")
+    return zh_url, en_url
 
 
 class CommonDimensionTests(unittest.TestCase):
@@ -391,6 +452,558 @@ class ChangelogAndManifestTests(unittest.TestCase):
                 build_manifest.SITE, build_manifest.MANIFEST_PATH, build_manifest.VERSION_PATH = original
             self.assertEqual(code, 1)
             self.assertIn("unsafe manifest path", output.getvalue())
+
+
+class SeoValidationTests(unittest.TestCase):
+    def seo(self, site: Path) -> list[str]:
+        return check_site.seo_errors(site, {"site_url": SITE_URL, "projects": []})
+
+    def test_valid_bilingual_site_and_noindex_page_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            zh_url, en_url = write_bilingual_home(site)
+            (site / "404.html").write_text(
+                '<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8">'
+                '<title>404</title><meta name="robots" content="noindex"></head>'
+                '<body><h1>404</h1></body></html>',
+                encoding="utf-8",
+            )
+            self.assertEqual(self.seo(site), [])
+            self.assertTrue(zh_url.endswith("/") and en_url.endswith("/en/"))
+
+    def test_detects_missing_and_broken_bilingual_hreflang(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            zh_url, en_url = write_bilingual_home(site)
+            alternates = [("zh-Hant", zh_url), ("en", en_url), ("x-default", zh_url)]
+            without_xdefault = [pair for pair in alternates if pair[0] != "x-default"]
+            (site / "index.html").write_text(
+                seo_page("zh-Hant-TW", zh_url, without_xdefault, "zh_TW"), encoding="utf-8"
+            )
+            self.assertTrue(any("missing hreflang=x-default" in error for error in self.seo(site)))
+
+            wrong_en = [("zh-Hant", zh_url), ("en", zh_url), ("x-default", zh_url)]
+            (site / "index.html").write_text(
+                seo_page("zh-Hant-TW", zh_url, wrong_en, "zh_TW"), encoding="utf-8"
+            )
+            self.assertTrue(
+                any("missing hreflang=en link" in error for error in self.seo(site))
+            )
+
+            (site / "index.html").write_text(
+                seo_page("zh-Hant-TW", zh_url, alternates, "zh_TW"), encoding="utf-8"
+            )
+            (site / "en" / "index.html").unlink()
+            errors = self.seo(site)
+            self.assertIn("en/index.html: missing bilingual counterpart page", errors)
+
+    def test_detects_canonical_og_and_language_defects(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            zh_url, en_url = write_bilingual_home(site)
+            alternates = [("zh-Hant", zh_url), ("en", en_url), ("x-default", zh_url)]
+            valid_zh = seo_page("zh-Hant-TW", zh_url, alternates, "zh_TW")
+            valid_en = seo_page("en", en_url, alternates, "en_US")
+
+            (site / "index.html").write_text(
+                valid_zh.replace('<meta property="og:description"', '<meta property="og:missing"'),
+                encoding="utf-8",
+            )
+            errors = self.seo(site)
+            self.assertTrue(any("og:description" in error for error in errors))
+
+            (site / "index.html").write_text(valid_zh, encoding="utf-8")
+            (site / "en" / "index.html").write_text(
+                valid_en.replace(f'href="{en_url}"', f'href="{zh_url}"', 1), encoding="utf-8"
+            )
+            errors = self.seo(site)
+            self.assertTrue(any("canonical must be" in error for error in errors))
+
+            (site / "en" / "index.html").write_text(
+                valid_en.replace(f'rel="canonical" href="{en_url}"', 'rel="canonical" href="https://evil.example/en/"'),
+                encoding="utf-8",
+            )
+            errors = self.seo(site)
+            self.assertTrue(any("canonical is not an absolute site URL" in error for error in errors))
+
+            (site / "en" / "index.html").write_text(
+                valid_en.replace('lang="en"', 'lang="fr"'), encoding="utf-8"
+            )
+            errors = self.seo(site)
+            self.assertTrue(any("unsupported <html lang>" in error for error in errors))
+
+    def test_detects_heading_and_json_ld_defects(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            zh_url, en_url = write_bilingual_home(site)
+            alternates = [("zh-Hant", zh_url), ("en", en_url), ("x-default", zh_url)]
+
+            (site / "index.html").write_text(
+                seo_page("zh-Hant-TW", zh_url, alternates, "zh_TW", body="<h1>A</h1><h1>B</h1>"),
+                encoding="utf-8",
+            )
+            self.assertTrue(any("expected exactly one <h1>, found 2" in error for error in self.seo(site)))
+
+            (site / "index.html").write_text(
+                seo_page("zh-Hant-TW", zh_url, alternates, "zh_TW", jsonld="{not-json"),
+                encoding="utf-8",
+            )
+            self.assertTrue(any("invalid JSON-LD" in error for error in self.seo(site)))
+
+            (site / "index.html").write_text(
+                seo_page(
+                    "zh-Hant-TW",
+                    zh_url,
+                    alternates,
+                    "zh_TW",
+                    jsonld='{"@context":"https://schema.org","name":"missing type"}',
+                ),
+                encoding="utf-8",
+            )
+            self.assertTrue(any("JSON-LD node is missing @type" in error for error in self.seo(site)))
+
+            (site / "index.html").write_text(
+                seo_page("zh-Hant-TW", zh_url, alternates, "zh_TW", jsonld=""), encoding="utf-8"
+            )
+            self.assertTrue(any("missing JSON-LD structured data" in error for error in self.seo(site)))
+
+            (site / "index.html").write_text(
+                seo_page(
+                    "zh-Hant-TW",
+                    zh_url,
+                    alternates,
+                    "zh_TW",
+                    jsonld='{"@context":"https://schema.org","@graph":[{"@type":"WebPage","inLanguage":"en"}]}',
+                ),
+                encoding="utf-8",
+            )
+            self.assertTrue(any("JSON-LD inLanguage" in error for error in self.seo(site)))
+
+    def test_noindex_page_with_canonical_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            write_bilingual_home(site)
+            (site / "404.html").write_text(
+                f'<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8">'
+                f'<title>404</title><meta name="robots" content="noindex">'
+                f'<link rel="canonical" href="{SITE_URL}/404.html"></head>'
+                f"<body><h1>404</h1></body></html>",
+                encoding="utf-8",
+            )
+            self.assertTrue(
+                any("noindex page must not declare a canonical URL" in error for error in self.seo(site))
+            )
+
+
+class ReferenceAndImageTests(unittest.TestCase):
+    def test_reference_errors_flags_broken_escaping_and_unversioned_assets(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "assets").mkdir()
+            (site / "assets" / "styles.css").write_text("body{}\n", encoding="utf-8")
+            (site / "assets" / "app.js").write_text("console.log('ok');\n", encoding="utf-8")
+            good = (
+                '<html><head><link rel="stylesheet" href="/assets/styles.css?v=1.2.3">'
+                '<script src="assets/app.js?v=1.2.3#tail"></script></head>'
+                '<body><a href="#top">top</a><a href="mailto:a@example.com">mail</a></body></html>'
+            )
+            (site / "index.html").write_text(good, encoding="utf-8")
+            self.assertEqual(check_site.reference_errors(site, "1.2.3"), [])
+
+            bad = (
+                '<html><head><link rel="stylesheet" href="/assets/styles.css">'
+                '<script src="/assets/missing.js?v=1.2.3"></script></head>'
+                '<body><img src="/assets/absent.png" alt="x">'
+                '<a href="../outside.txt">escape</a></body></html>'
+            )
+            (site / "index.html").write_text(bad, encoding="utf-8")
+            errors = check_site.reference_errors(site, "1.2.3")
+            self.assertTrue(any("not cache-busted with v=1.2.3" in error for error in errors))
+            self.assertTrue(any("broken local reference" in error and "missing.js" in error for error in errors))
+            self.assertTrue(any("broken local reference" in error and "absent.png" in error for error in errors))
+            self.assertTrue(any("escapes site root" in error and "../outside.txt" in error for error in errors))
+
+    def test_performance_errors_flags_missing_async_and_dimension_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "assets" / "projects").mkdir(parents=True)
+            (site / "assets" / "projects" / "demo.png").write_bytes(make_png(1200, 630))
+            (site / "assets" / "projects" / "demo.webp").write_bytes(make_webp(1200, 630))
+            (site / "assets" / "profile.webp").write_bytes(make_webp(428, 592))
+            (site / "index.html").write_text(
+                '<img src="assets/profile.webp" width="428" height="592" decoding="async">'
+                '<img src="assets/projects/demo.webp" width="640" height="480">',
+                encoding="utf-8",
+            )
+            (site / "assets" / "styles.css").write_text(
+                ":focus-visible{} @media (prefers-reduced-motion: reduce){} "
+                ".section-band--achievements .section-band--projects .section-band--skills",
+                encoding="utf-8",
+            )
+            errors = check_site.performance_errors(site, [{"slug": "demo"}])
+            self.assertTrue(any("intrinsic dimensions mismatch" in error for error in errors))
+            self.assertTrue(any("async decoding missing" in error for error in errors))
+
+
+class ChangelogRendererTests(unittest.TestCase):
+    SAMPLE = (
+        "# Changelog\n\n"
+        "## v2.0.0 — 2027-01-02\n\n"
+        "Release <b>summary</b> & notes.\n\n"
+        "- Added `<code>` and <script>alert(1)</script>\n"
+        "- Second item\n\n"
+        "## v1.9.0 — 2027-01-01\n"
+    )
+
+    def patch(self, directory: Path, changelog: str, version: str) -> tuple[Path, Path]:
+        changelog_path = directory / "CHANGELOG.md"
+        version_path = directory / "VERSION"
+        changelog_path.write_text(changelog, encoding="utf-8")
+        version_path.write_text(version + "\n", encoding="utf-8")
+        return changelog_path, version_path
+
+    @contextlib.contextmanager
+    def config(self, changelog: str, version: str, site: Path | None = None):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            changelog_path, version_path = self.patch(directory, changelog, version)
+            original = (
+                render_changelog.CHANGELOG,
+                render_changelog.VERSION_FILE,
+                render_changelog.SITE,
+            )
+            render_changelog.CHANGELOG = changelog_path
+            render_changelog.VERSION_FILE = version_path
+            if site is not None:
+                render_changelog.SITE = site
+            try:
+                yield directory
+            finally:
+                (
+                    render_changelog.CHANGELOG,
+                    render_changelog.VERSION_FILE,
+                    render_changelog.SITE,
+                ) = original
+
+    def test_parse_releases_reads_notes_bullets_and_empty_release(self) -> None:
+        with self.config(self.SAMPLE, "2.0.0"):
+            releases = render_changelog.parse_releases()
+        self.assertEqual([release["version"] for release in releases], ["2.0.0", "1.9.0"])
+        self.assertEqual([release["date"] for release in releases], ["2027-01-02", "2027-01-01"])
+        self.assertEqual(releases[0]["paragraphs"], ["Release <b>summary</b> & notes."])
+        self.assertEqual(len(releases[0]["items"]), 2)
+        self.assertEqual(releases[1]["paragraphs"], [])
+        self.assertEqual(releases[1]["items"], [])
+
+    def test_inline_escapes_malicious_characters(self) -> None:
+        rendered = render_changelog.inline('<img src=x onerror="alert(1)"> & `a<b>c`')
+        self.assertNotIn("<img", rendered)
+        self.assertIn("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;", rendered)
+        self.assertIn("<code>a&lt;b&gt;c</code>", rendered)
+        self.assertIn("&amp;", rendered)
+
+    def test_release_notes_validates_version_and_empty_sections(self) -> None:
+        with self.config(self.SAMPLE, "2.0.0"):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                render_changelog.release_notes()
+            notes = output.getvalue()
+            self.assertIn("## Yu Portfolio v2.0.0", notes)
+            self.assertIn("Release <b>summary</b> & notes.", notes)
+            self.assertIn("Changelog: https://yoya9933.page/changelog/", notes)
+
+        with self.config(self.SAMPLE, "9.9.9"):
+            with self.assertRaises(SystemExit):
+                render_changelog.release_notes()
+        with self.config(self.SAMPLE, "not-semver"):
+            with self.assertRaises(SystemExit):
+                render_changelog.release_notes()
+        with self.config("## v2.0.0 — 2027-01-02\n\n## v1.9.0 — 2027-01-01\n- x\n", "2.0.0"):
+            with self.assertRaises(SystemExit):
+                render_changelog.release_notes()
+
+    def test_parse_releases_rejects_malformed_and_duplicate_headings(self) -> None:
+        cases = (
+            ("## v1.2 — 2027-01-01\n- bad semver\n", "malformed release heading"),
+            ("## v1.2.0 — 2027/01/01\n- bad date\n", "malformed release heading"),
+            ("## v1.2.0 — 2027-01-01\n- a\n## v1.2.0 — 2026-12-31\n- b\n", "duplicate release versions"),
+            ("# Changelog\nNo releases here.\n", "does not contain any release headings"),
+        )
+        for changelog, expected in cases:
+            with self.subTest(expected=expected):
+                with self.config(changelog, "1.2.0"):
+                    with self.assertRaises(RuntimeError) as raised:
+                        render_changelog.parse_releases()
+                    self.assertIn(expected, str(raised.exception))
+
+    def test_render_page_has_bilingual_safe_metadata_and_valid_json_ld(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            with self.config(self.SAMPLE, "2.0.0", site=site):
+                target, html, count = render_changelog.render_page()
+            self.assertEqual(target, site / "changelog" / "index.html")
+            self.assertEqual(count, 2)
+            parser = check_site.SeoParser()
+            parser.feed(html)
+            self.assertEqual(parser.html_langs, ["zh-Hant-TW"])
+            self.assertEqual(parser.h1_count, 1)
+            self.assertEqual(parser.canonicals, [SITE_URL + "/changelog/"])
+            self.assertEqual(dict(parser.alternates), {"x-default": SITE_URL + "/changelog/"})
+            self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
+            self.assertNotIn("<script>alert(1)</script>", html)
+            self.assertIn("/releases/tag/v2.0.0", html)
+            self.assertIn("/compare/v1.9.0...v2.0.0", html)
+            self.assertIn(">v2.0.0</h2>", html)
+            self.assertIn('href="#main"', html)
+            self.assertRegex(html, r'<main\b[^>]*id="main"')
+            self.assertEqual(len(parser.json_ld), 1)
+            payload = json.loads(parser.json_ld[0])
+            self.assertEqual(payload["@context"], "https://schema.org")
+            self.assertEqual(payload["@type"], "CollectionPage")
+            self.assertEqual(payload["inLanguage"], "zh-Hant-TW")
+
+
+class BuildManifestTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.site = Path(self.tmp.name)
+        self.version_path = self.site / "version.json"
+        self.manifest_path = self.site / "build-manifest.json"
+        self.version_path.write_text(
+            json.dumps(
+                {
+                    "version": "1.2.3",
+                    "commit": "local",
+                    "build_time": "2027-01-01T00:00:00+08:00",
+                    "environment": "local",
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.original = (
+            build_manifest.SITE,
+            build_manifest.MANIFEST_PATH,
+            build_manifest.VERSION_PATH,
+        )
+        build_manifest.SITE = self.site
+        build_manifest.MANIFEST_PATH = self.manifest_path
+        build_manifest.VERSION_PATH = self.version_path
+
+    def tearDown(self) -> None:
+        (
+            build_manifest.SITE,
+            build_manifest.MANIFEST_PATH,
+            build_manifest.VERSION_PATH,
+        ) = self.original
+        self.tmp.cleanup()
+
+    def run_check(self) -> tuple[int, str]:
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            code = build_manifest.check()
+        return code, output.getvalue()
+
+    def test_build_then_check_passes_and_detects_tampering(self) -> None:
+        (self.site / "a.html").write_text("alpha", encoding="utf-8")
+        (self.site / "assets").mkdir()
+        (self.site / "assets" / "b.txt").write_text("beta!", encoding="utf-8")
+        build_manifest.build()
+        manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["file_count"], 3)
+        self.assertEqual(manifest["total_bytes"], sum(len(part) for part in ("alpha", "beta!", self.version_path.read_text(encoding="utf-8"))))
+        self.assertEqual(sorted(entry["path"] for entry in manifest["files"]), ["a.html", "assets/b.txt", "version.json"])
+        code, output = self.run_check()
+        self.assertEqual(code, 0, output)
+        self.assertIn("Build manifest checks passed for 3 files", output)
+
+        (self.site / "assets" / "b.txt").write_text("changed", encoding="utf-8")
+        code, output = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("size mismatch for assets/b.txt", output)
+        self.assertIn("SHA-256 mismatch for assets/b.txt", output)
+
+    def test_check_rejects_missing_unexpected_and_malformed_metadata(self) -> None:
+        (self.site / "a.html").write_text("alpha", encoding="utf-8")
+        build_manifest.build()
+        (self.site / "extra.txt").write_text("extra", encoding="utf-8")
+        code, output = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("file missing from manifest: extra.txt", output)
+        self.assertIn("manifest file_count is incorrect", output)
+
+        (self.site / "extra.txt").unlink()
+        manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+        manifest["total_bytes"] += 1
+        self.manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        code, output = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("manifest total_bytes is incorrect", output)
+
+        manifest["total_bytes"] -= 1
+        manifest["commit"] = "f" * 40
+        self.manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        code, output = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("manifest commit does not match version.json", output)
+
+        self.manifest_path.write_text("{broken", encoding="utf-8")
+        code, output = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("unreadable metadata", output)
+
+        self.manifest_path.unlink()
+        code, output = self.run_check()
+        self.assertEqual(code, 2)
+        self.assertIn("build-manifest.json is missing", output)
+
+    def test_build_requires_version_json(self) -> None:
+        self.version_path.unlink()
+        with self.assertRaises(RuntimeError):
+            build_manifest.build()
+
+
+class DemoStaticTests(unittest.TestCase):
+    DEMOS = ("event-checkin", "ai-media-pipeline")
+
+    def test_demo_pages_are_noindex_single_h1_static_pages(self) -> None:
+        for demo in self.DEMOS:
+            with self.subTest(demo=demo):
+                path = ROOT / "demos" / demo / "index.html"
+                text = path.read_text(encoding="utf-8")
+                parser = check_site.SeoParser()
+                parser.feed(text)
+                self.assertEqual(parser.html_langs, ["zh-Hant-TW"])
+                self.assertEqual(parser.h1_count, 1)
+                self.assertTrue(any("noindex" in value.lower() for value in parser.robots))
+                self.assertEqual(parser.canonicals, [])
+                refs = check_site.RefParser()
+                refs.feed(text)
+                for _, ref in refs.refs:
+                    try:
+                        target = check_site.resolve_local(path, ref, ROOT)
+                    except ValueError as exc:
+                        self.fail(f"{demo}: {exc}")
+                    if target is not None:
+                        self.assertTrue(target.exists(), f"{demo}: broken reference {ref}")
+
+    def test_demo_assets_stay_offline_and_exclude_production_identity(self) -> None:
+        event_html = (ROOT / "demos" / "event-checkin" / "index.html").read_text(encoding="utf-8")
+        event_js = (ROOT / "demos" / "event-checkin" / "event-demo.js").read_text(encoding="utf-8")
+        self.assertIn("LIVE DEMO", event_html)
+        self.assertIn("DEMO_MODE", event_js)
+        for token in ("臺灣綜合大學系統", "Taiwan Comprehensive University System"):
+            self.assertNotIn(token, event_html)
+            self.assertNotIn(token, event_js)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            for demo in self.DEMOS:
+                shutil.copytree(ROOT / "demos" / demo, site / "demos" / demo)
+            for html_path in sorted(site.rglob("*.html")):
+                html_path.write_text(
+                    apply_csp.inject_meta(html_path.read_text(encoding="utf-8")), encoding="utf-8"
+                )
+            original = apply_csp.SITE
+            apply_csp.SITE = site
+            try:
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = apply_csp.check()
+            finally:
+                apply_csp.SITE = original
+            self.assertEqual(code, 0, output.getvalue())
+
+
+class RenderSiteSeoTests(unittest.TestCase):
+    def test_render_case_page_emits_complete_bilingual_metadata(self) -> None:
+        data = render_site.load_projects()
+        project = data["projects"][0]
+        slug = project["slug"]
+        zh_url = SITE_URL + f"/projects/{slug}/"
+        en_url = SITE_URL + f"/en/projects/{slug}/"
+        alternates = {"zh-Hant": zh_url, "en": en_url, "x-default": zh_url}
+        for locale, lang, url, og_locale in (
+            ("zh", "zh-Hant-TW", zh_url, "zh_TW"),
+            ("en", "en", en_url, "en_US"),
+        ):
+            with self.subTest(locale=locale):
+                html = render_site.render_case_page(project, locale, data)
+                parser = check_site.SeoParser()
+                parser.feed(html)
+                self.assertEqual(parser.html_langs, [lang])
+                self.assertEqual(parser.h1_count, 1)
+                self.assertEqual(parser.canonicals, [url])
+                self.assertEqual(dict(parser.alternates), alternates)
+                self.assertEqual(parser.og.get("og:url"), [url])
+                self.assertEqual(parser.og.get("og:locale"), [og_locale])
+                self.assertTrue(parser.og.get("og:title", [""])[0])
+                self.assertTrue(parser.og.get("og:description", [""])[0])
+                self.assertTrue(parser.og.get("og:image", [""])[0])
+                self.assertEqual(parser.twitter.get("twitter:title"), parser.og.get("og:title"))
+                self.assertEqual(parser.twitter.get("twitter:description"), parser.og.get("og:description"))
+                self.assertEqual(parser.twitter.get("twitter:image"), parser.og.get("og:image"))
+
+    def test_transform_completes_contact_metadata_and_json_ld_idempotently(self) -> None:
+        data = render_site.load_projects()
+        page = (
+            '<!DOCTYPE html><html lang="zh-Hant-TW" data-theme="light"><head><meta charset="utf-8">'
+            "<title>Contact｜Yu</title>"
+            '<meta name="description" content="聯絡 Yu 的公開入口。">'
+            f'<link rel="canonical" href="{SITE_URL}/contact/">'
+            f'<meta property="og:type" content="website">'
+            f'<meta property="og:title" content="Contact｜Yu">'
+            f'<meta property="og:image" content="{OG_IMAGE}">'
+            '<link rel="stylesheet" href="../assets/styles.css"></head>'
+            '<body class="case-page"><main class="case-content shell"><h1>Contact</h1></main></body></html>'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "contact").mkdir()
+            (site / "en" / "contact").mkdir(parents=True)
+            zh_file = site / "contact" / "index.html"
+            en_file = site / "en" / "contact" / "index.html"
+            zh_file.write_text(page, encoding="utf-8")
+            en_file.write_text(
+                page.replace('lang="zh-Hant-TW"', 'lang="en"')
+                .replace(f"{SITE_URL}/contact/", f"{SITE_URL}/en/contact/"),
+                encoding="utf-8",
+            )
+            transformed = render_site.transform(
+                zh_file, page, data={"site_url": SITE_URL, "projects": data["projects"]}, dimensions={}, site=site
+            )
+            self.assertEqual(
+                render_site.transform(
+                    zh_file,
+                    transformed,
+                    data={"site_url": SITE_URL, "projects": data["projects"]},
+                    dimensions={},
+                    site=site,
+                ),
+                transformed,
+            )
+        parser = check_site.SeoParser()
+        parser.feed(transformed)
+        self.assertEqual(parser.h1_count, 1)
+        self.assertEqual(parser.og.get("og:description"), ["聯絡 Yu 的公開入口。"])
+        self.assertEqual(parser.og.get("og:url"), [f"{SITE_URL}/contact/"])
+        self.assertEqual(parser.og.get("og:locale"), ["zh_TW"])
+        self.assertEqual(
+            dict(parser.alternates),
+            {
+                "zh-Hant": f"{SITE_URL}/contact/",
+                "en": f"{SITE_URL}/en/contact/",
+                "x-default": f"{SITE_URL}/contact/",
+            },
+        )
+        self.assertEqual(parser.twitter.get("twitter:title"), parser.og.get("og:title"))
+        self.assertEqual(parser.twitter.get("twitter:image"), parser.og.get("og:image"))
+        self.assertEqual(len(parser.json_ld), 1)
+        payload = json.loads(parser.json_ld[0])
+        self.assertEqual(payload["@type"], "ContactPage")
+        self.assertEqual(payload["url"], f"{SITE_URL}/contact/")
+        self.assertEqual(payload["inLanguage"], "zh-Hant-TW")
+        self.assertIn('class="skip-link" href="#main"', transformed)
+        self.assertRegex(transformed, r'<main\b[^>]*id="main"')
 
 
 if __name__ == "__main__":

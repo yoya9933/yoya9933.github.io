@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from html import escape
 from pathlib import Path
+import json
 import re
 import sys
 
@@ -10,8 +11,9 @@ from common import ROOT, SITE, SEMVER_RE
 CHANGELOG = ROOT / "CHANGELOG.md"
 VERSION_FILE = ROOT / "VERSION"
 REPOSITORY = "https://github.com/yoya9933/yoya9933.github.io"
+SITE_URL = "https://yoya9933.page"
 
-HEADER_RE = re.compile(r"^##\s+v(?P<version>\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)\s+[—-]\s+(?P<date>.+?)\s*$")
+HEADER_RE = re.compile(r"^##\s+v(?P<version>\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)\s+[—-]\s+(?P<date>\d{4}-\d{2}-\d{2})\s*$")
 
 
 def inline(text: str) -> str:
@@ -37,6 +39,8 @@ def parse_releases() -> list[dict[str, object]]:
             }
             releases.append(current)
             continue
+        if line.startswith("## "):
+            raise RuntimeError(f"malformed release heading: {line}")
         if current is None or not line:
             continue
         if line.startswith("- "):
@@ -46,6 +50,9 @@ def parse_releases() -> list[dict[str, object]]:
 
     if not releases:
         raise RuntimeError("CHANGELOG.md does not contain any release headings")
+    versions = [str(release["version"]) for release in releases]
+    if len(versions) != len(set(versions)):
+        raise RuntimeError("CHANGELOG.md contains duplicate release versions")
     return releases
 
 
@@ -109,7 +116,21 @@ def render_page() -> tuple[Path, str, int]:
         for index, release in enumerate(releases)
     )
     target = SITE / "changelog" / "index.html"
-    html = f'''<!DOCTYPE html><html lang="zh-Hant-TW" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f8ff"><title>更新紀錄｜Yu Portfolio</title><meta name="description" content="Yu Portfolio 的正式網站版本、更新內容與 GitHub Release 紀錄。"><link rel="canonical" href="https://yoya9933.page/changelog/"><link rel="icon" href="../assets/favicon.svg"><meta property="og:type" content="website"><meta property="og:title" content="更新紀錄｜Yu Portfolio"><meta property="og:description" content="網站版本、更新內容與 GitHub Release 紀錄。"><meta property="og:image" content="https://yoya9933.page/assets/og-image.png"><link rel="stylesheet" href="../assets/styles.css"><link rel="alternate" hreflang="x-default" href="https://yoya9933.page/changelog/"></head><body class="case-page"><nav class="case-nav shell"><a href="../">← 回首頁</a><span class="toolbar"><a href="{REPOSITORY}/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">GitHub Changelog ↗</a></span></nav><header class="case-hero shell"><p class="eyebrow">CHANGELOG</p><h1>網站更新紀錄。</h1><p>每個正式版本都由 <code>VERSION</code>、<code>CHANGELOG.md</code>、Git tag 與 GitHub Release 對應；相鄰版本可直接查看 GitHub Compare。</p></header><main class="case-content shell"><section class="case-section"><div class="case-grid">{cards}</div></section></main><script src="../assets/main.js" defer></script></body></html>'''
+    page_url = f"{SITE_URL}/changelog/"
+    schema = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "更新紀錄｜Yu Portfolio",
+            "url": page_url,
+            "description": "Yu Portfolio 的正式網站版本、更新內容與 GitHub Release 紀錄。",
+            "inLanguage": "zh-Hant-TW",
+            "isPartOf": {"@type": "WebSite", "url": f"{SITE_URL}/", "name": "Yu｜Engineering × Data × AI Portfolio"},
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    html = f'''<!DOCTYPE html><html lang="zh-Hant-TW" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f8ff"><title>更新紀錄｜Yu Portfolio</title><meta name="description" content="Yu Portfolio 的正式網站版本、更新內容與 GitHub Release 紀錄。"><link rel="canonical" href="{page_url}"><link rel="alternate" hreflang="x-default" href="{page_url}"><link rel="icon" href="../assets/favicon.svg"><meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="更新紀錄｜Yu Portfolio"><meta property="og:description" content="網站版本、更新內容與 GitHub Release 紀錄。"><meta property="og:url" content="{page_url}"><meta property="og:image" content="{SITE_URL}/assets/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="更新紀錄｜Yu Portfolio"><meta name="twitter:description" content="網站版本、更新內容與 GitHub Release 紀錄。"><meta name="twitter:image" content="{SITE_URL}/assets/og-image.png"><script type="application/ld+json">{schema}</script><link rel="stylesheet" href="../assets/styles.css"></head><body class="case-page"><a class="skip-link" href="#main">跳到主要內容</a><nav class="case-nav shell"><a href="../">← 回首頁</a><span class="toolbar"><a href="{REPOSITORY}/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">GitHub Changelog ↗</a></span></nav><header class="case-hero shell"><p class="eyebrow">CHANGELOG</p><h1>網站更新紀錄。</h1><p>每個正式版本都由 <code>VERSION</code>、<code>CHANGELOG.md</code>、Git tag 與 GitHub Release 對應；相鄰版本可直接查看 GitHub Compare。</p></header><main id="main" class="case-content shell"><section class="case-section"><div class="case-grid">{cards}</div></section></main><script src="../assets/main.js" defer></script></body></html>'''
     return target, html, len(releases)
 
 

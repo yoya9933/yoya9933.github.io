@@ -526,8 +526,12 @@ def render_case_page(project: dict, locale: str, data: dict) -> str:
     back_label = "← Back to portfolio" if locale == "en" else "← 回到作品集"
     locale_label = "中文" if locale == "en" else "EN"
     lang = "en" if locale == "en" else "zh-Hant-TW"
-    canonical = data["site_url"].rstrip("/") + route
-    og_image = data["site_url"].rstrip("/") + f"/assets/projects/{project['slug']}.png"
+    site_url = data["site_url"].rstrip("/")
+    canonical = site_url + route
+    zh_canonical = site_url + case_url(project, "zh")
+    en_canonical = site_url + case_url(project, "en")
+    og_image = site_url + f"/assets/projects/{project['slug']}.png"
+    og_locale = "en_US" if locale == "en" else "zh_TW"
     fragment = ROOT / "data" / "case-studies" / f"{project['slug']}.{locale}.html"
     if not fragment.is_file():
         raise RuntimeError(f"case-study content missing: {fragment}")
@@ -540,11 +544,20 @@ def render_case_page(project: dict, locale: str, data: dict) -> str:
         f'<title>{escape(page["title"])}</title>'
         f'<meta name="description" content="{escape(page["description"], quote=True)}">'
         f'<link rel="canonical" href="{escape(canonical, quote=True)}">'
+        f'<link rel="alternate" hreflang="zh-Hant" href="{escape(zh_canonical, quote=True)}">'
+        f'<link rel="alternate" hreflang="en" href="{escape(en_canonical, quote=True)}">'
+        f'<link rel="alternate" hreflang="x-default" href="{escape(zh_canonical, quote=True)}">'
         '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">'
         '<meta property="og:type" content="article">'
+        f'<meta property="og:locale" content="{og_locale}">'
         f'<meta property="og:title" content="{escape(page["og_title"], quote=True)}">'
         f'<meta property="og:description" content="{escape(page["og_description"], quote=True)}">'
+        f'<meta property="og:url" content="{escape(canonical, quote=True)}">'
         f'<meta property="og:image" content="{escape(og_image, quote=True)}">'
+        '<meta name="twitter:card" content="summary_large_image">'
+        f'<meta name="twitter:title" content="{escape(page["og_title"], quote=True)}">'
+        f'<meta name="twitter:description" content="{escape(page["og_description"], quote=True)}">'
+        f'<meta name="twitter:image" content="{escape(og_image, quote=True)}">'
         f'<link rel="stylesheet" href="{asset_prefix}assets/styles.css">'
         f'</head><body class="case-page{" autovote-page" if project["slug"] == "autovote" else ""}">'
         f'<a class="skip-link" href="#main">{"Skip to main content" if locale == "en" else "跳到主要內容"}</a>'
@@ -772,6 +785,27 @@ def project_schema(rel: str, text: str, url: str, data: dict | None = None) -> s
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + '</script>'
 
 
+def contact_schema(rel: str, text: str, url: str, data: dict | None = None) -> str | None:
+    if rel not in {"contact/index.html", "en/contact/index.html"}:
+        return None
+    locale = "en" if rel.startswith("en/") else "zh"
+    site_url = ((project_data() if data is None else data).get("site_url") or SITE_URL).rstrip("/")
+    payload = {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "name": title(text),
+        "url": url,
+        "description": description(text),
+        "inLanguage": "en" if locale == "en" else "zh-Hant-TW",
+        "isPartOf": {
+            "@type": "WebSite",
+            "url": site_url + ("/en/" if locale == "en" else "/"),
+            "name": "Yu | Engineering × Data × AI Portfolio" if locale == "en" else "Yu｜Engineering × Data × AI Portfolio",
+        },
+    }
+    return '<script type="application/ld+json">' + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + '</script>'
+
+
 def transform(
     path: Path,
     text: str,
@@ -791,6 +825,9 @@ def transform(
         og_title = property_attr(text, "og:title") or title(text)
         og_desc = property_attr(text, "og:description") or description(text)
         og_image = property_attr(text, "og:image") or "https://yoya9933.page/assets/og-image.png"
+        text = ensure_meta(text, "og:title", og_title, prop=True)
+        text = ensure_meta(text, "og:description", og_desc, prop=True)
+        text = ensure_meta(text, "og:image", og_image, prop=True)
         text = ensure_meta(text, "og:url", url, prop=True)
         text = ensure_meta(text, "og:locale", locale, prop=True)
         text = ensure_meta(text, "twitter:card", "summary_large_image")
@@ -798,8 +835,8 @@ def transform(
         text = ensure_meta(text, "twitter:description", og_desc)
         text = ensure_meta(text, "twitter:image", og_image)
         text = ensure_hreflang(text, path, url, site=site, data=data)
-        schema = project_schema(rel, text, url, data)
-        if schema and '"@type":"CreativeWork"' not in text:
+        schema = project_schema(rel, text, url, data) or contact_schema(rel, text, url, data)
+        if schema and '"@type":"CreativeWork"' not in text and '"@type":"ContactPage"' not in text:
             text = add_before_head_end(text, schema)
         if rel in {"index.html", "en/index.html"}:
             text = ensure_meta(text, "author", "Yu")
