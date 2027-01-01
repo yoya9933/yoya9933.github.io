@@ -51,6 +51,7 @@ class FakeElement {
     this.dataset = options.dataset || {};
     this.textContent = options.text || '';
     this.hash = options.hash || '';
+    this.focused = false;
     this.rect = options.rect || { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
     this.styleValues = {};
     this.style = {
@@ -93,6 +94,10 @@ class FakeElement {
   querySelectorAll(selector) {
     return this.queryAll ? this.queryAll(selector) : [];
   }
+
+  focus() {
+    this.focused = true;
+  }
 }
 
 function createEnvironment(options = {}) {
@@ -122,6 +127,7 @@ function createEnvironment(options = {}) {
   const document = {
     documentElement: {
       lang: options.lang || 'zh-Hant-TW',
+      dataset: options.dataset || { theme: 'light' },
       scrollHeight: options.scrollHeight ?? 2000,
     },
     body: new FakeElement('body'),
@@ -361,6 +367,133 @@ test('copy project link writes URL, restores label, and falls back to prompt', a
   assert.deepEqual(prompts, [
     ['Copy this project link:', 'https://yoya9933.github.io/en/projects/demo/'],
   ]);
+});
+
+test('Escape restores focus to the menu toggle and page theme stays fixed', () => {
+  const toggle = new FakeElement('button');
+  const link = new FakeElement('a', { hash: '#projects', text: 'Projects' });
+  const nav = new FakeElement('nav', { queryAll: () => [link] });
+  const env = createEnvironment({
+    querySelector: { '.menu-toggle': toggle, '#site-nav': nav },
+    dataset: { theme: 'light' },
+  });
+
+  assert.equal(env.document.documentElement.dataset.theme, 'light');
+  assert.equal(env.document.documentElement.lang, 'zh-Hant-TW');
+  toggle.dispatch('click');
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(toggle.focused, false);
+
+  env.documentListeners.keydown.forEach((handler) => handler({ key: 'Escape' }));
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(toggle.focused, true);
+
+  toggle.dispatch('click');
+  toggle.focused = false;
+  link.dispatch('click');
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(toggle.focused, false);
+
+  toggle.dispatch('click');
+  toggle.focused = false;
+  env.window.innerWidth = 1000;
+  env.windowListeners.resize.forEach((handler) => handler());
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(toggle.focused, false);
+  assert.equal(env.document.documentElement.dataset.theme, 'light');
+  assert.equal(env.document.documentElement.lang, 'zh-Hant-TW');
+});
+
+test('Escape restores focus only after opening and English labels localize', () => {
+  const toggle = new FakeElement('button');
+  const nav = new FakeElement('nav', { queryAll: () => [] });
+  const env = createEnvironment({
+    lang: 'en',
+    querySelector: { '.menu-toggle': toggle, '#site-nav': nav },
+  });
+
+  env.documentListeners.keydown.forEach((handler) => handler({ key: 'Escape' }));
+  assert.equal(toggle.focused, false);
+  toggle.dispatch('click');
+  assert.equal(toggle.getAttribute('aria-label'), 'Close navigation');
+  env.documentListeners.keydown.forEach((handler) => handler({ key: 'Escape' }));
+  assert.equal(toggle.focused, true);
+  assert.equal(toggle.getAttribute('aria-label'), 'Open navigation');
+});
+
+test('skip link moves focus to main and sets a programmatic target', () => {
+  const main = new FakeElement('main');
+  const skipLink = new FakeElement('a', { hash: '#main', text: '跳到主要內容' });
+  createEnvironment({
+    querySelectorAll: { '.skip-link': [skipLink] },
+    ids: { main },
+  });
+
+  skipLink.dispatch('click');
+  assert.equal(main.getAttribute('tabindex'), '-1');
+  assert.equal(main.focused, true);
+
+  const missingTargetLink = new FakeElement('a', { hash: '#missing' });
+  assert.doesNotThrow(() => createEnvironment({
+    querySelectorAll: { '.skip-link': [missingTargetLink] },
+    ids: {},
+  }).document);
+  missingTargetLink.dispatch('click');
+  assert.equal(missingTargetLink.focused, false);
+});
+
+test('copy link localizes success, restores label, and removes temporary aria-label', async () => {
+  const button = new FakeElement('button', {
+    text: 'Copy project link',
+    dataset: { copyUrl: 'https://yoya9933.github.io/en/projects/demo/' },
+  });
+  const copied = [];
+  const env = createEnvironment({
+    lang: 'en',
+    querySelectorAll: { '.copy-project-link': [button] },
+    navigator: {
+      clipboard: {
+        async writeText(url) {
+          copied.push(url);
+        },
+      },
+    },
+  });
+
+  await Promise.all(button.dispatch('click'));
+  assert.deepEqual(copied, ['https://yoya9933.github.io/en/projects/demo/']);
+  assert.equal(button.textContent, 'Link copied');
+  assert.equal(button.getAttribute('aria-label'), 'Link copied');
+
+  env.timers[0]();
+  assert.equal(button.textContent, 'Copy project link');
+  assert.equal(button.getAttribute('aria-label'), null);
+  assert.equal(env.document.documentElement.lang, 'en');
+  assert.equal(env.document.documentElement.dataset.theme, 'light');
+});
+
+test('bilingual source pages cross-link, declare lang, and harden new-tab links', () => {
+  const pairs = [
+    ['index.html', 'en/index.html', 'href="/en/"', 'href="/"'],
+    ['contact/index.html', 'en/contact/index.html', 'href="../en/contact/"', 'href="../../contact/"'],
+  ];
+  for (const [zhPath, enPath, zhSwitch, enSwitch] of pairs) {
+    const zh = fs.readFileSync(new URL(`../${zhPath}`, import.meta.url), 'utf8');
+    const en = fs.readFileSync(new URL(`../${enPath}`, import.meta.url), 'utf8');
+    assert.match(zh, /<html lang="zh-Hant-TW"/);
+    assert.match(en, /<html lang="en"/);
+    assert.ok(zh.includes(zhSwitch), `${zhPath} missing switch to English`);
+    assert.ok(en.includes(enSwitch), `${enPath} missing switch to Chinese`);
+    assert.ok(zh.includes('class="skip-link"'), `${zhPath} missing skip link`);
+    assert.ok(en.includes('class="skip-link"'), `${enPath} missing skip link`);
+    for (const [name, html] of [[zhPath, zh], [enPath, en]]) {
+      const tags = html.match(/<a\b[^>]*target="_blank"[^>]*>/g) || [];
+      assert.ok(tags.length > 0, `${name} expected new-tab links`);
+      for (const tag of tags) {
+        assert.match(tag, /rel="noopener noreferrer"/, `${name} unsafe new-tab link: ${tag}`);
+      }
+    }
+  }
 });
 
 test('pointer glow only binds for fine pointers and tracks coordinates', () => {

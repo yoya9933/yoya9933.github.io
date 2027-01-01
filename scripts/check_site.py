@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from datetime import datetime
 from html import escape
 from html.parser import HTMLParser
@@ -521,6 +522,498 @@ def is_local_static_asset(value: str) -> bool:
     return parsed.path.lower().endswith((".css", ".js"))
 
 
+VOID_ELEMENTS = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+}
+HEADING_LEVELS = {"h1": 1, "h2": 2, "h3": 3, "h4": 4, "h5": 5, "h6": 6}
+
+
+class A11yParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.html_langs: list[str] = []
+        self.headings: list[tuple[int, int]] = []
+        self.images: list[dict] = []
+        self.controls: list[dict] = []
+        self.ids: list[str] = []
+        self.anchors: list[dict] = []
+        self.skip_links: list[dict] = []
+        self.blank_links: list[dict] = []
+        self.main_present = False
+        self._stack: list[tuple[str, bool, bool, dict | None]] = []
+        self._hidden_depth = 0
+        self._suppress_depth = 0
+
+    def _start(self, tag: str, attrs: list[tuple[str, str | None]], self_closing: bool) -> None:
+        tag = tag.lower()
+        keys = {key.lower() for key, _ in attrs}
+        data = {key.lower(): (value or "") for key, value in attrs}
+        line = self.getpos()[0]
+        hides = "hidden" in keys or data.get("aria-hidden", "").strip().lower() == "true"
+        suppresses = tag in {"script", "style", "template"}
+        hidden_here = self._hidden_depth > 0 or hides
+        suppressed_here = self._suppress_depth > 0 or suppresses
+
+        if tag == "html":
+            self.html_langs.append(data.get("lang", "").strip())
+        if data.get("id", "").strip():
+            self.ids.append(data["id"].strip())
+        if tag == "main":
+            self.main_present = True
+        if tag in HEADING_LEVELS:
+            self.headings.append((HEADING_LEVELS[tag], line))
+
+        control: dict | None = None
+        if tag == "img":
+            self.images.append({
+                "src": data.get("src", "").strip(),
+                "has_alt": "alt" in keys,
+                "alt": data.get("alt", ""),
+                "width": data.get("width", "").strip(),
+                "height": data.get("height", "").strip(),
+                "line": line,
+                "hidden": hidden_here,
+            })
+            if not hidden_here and not suppressed_here and data.get("alt", "").strip():
+                for _, _, _, active in self._stack:
+                    if active is not None and not active["hidden"]:
+                        active["parts"].append(data["alt"].strip())
+        elif tag in {"a", "button"}:
+            control = {
+                "tag": tag,
+                "attrs": data,
+                "line": line,
+                "hidden": hidden_here,
+                "parts": [],
+            }
+            self.controls.append(control)
+            if tag == "a":
+                if "href" in keys:
+                    href = data.get("href", "").strip()
+                    entry = {
+                        "href": href,
+                        "line": line,
+                        "classes": set(data.get("class", "").split()),
+                    }
+                    self.anchors.append(entry)
+                    if "skip-link" in entry["classes"]:
+                        self.skip_links.append(entry)
+                    if data.get("target", "").strip().lower() == "_blank":
+                        self.blank_links.append({
+                            "href": href,
+                            "rel": set(data.get("rel", "").lower().split()),
+                            "line": line,
+                        })
+
+        if self_closing or tag in VOID_ELEMENTS:
+            if tag in VOID_ELEMENTS and control is not None:
+                pass
+            return
+        self._stack.append((tag, hides, suppresses, control))
+        if hides:
+            self._hidden_depth += 1
+        if suppresses:
+            self._suppress_depth += 1
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._start(tag, attrs, False)
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._start(tag, attrs, True)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.lower()
+        if tag in VOID_ELEMENTS:
+            return
+        for index in range(len(self._stack) - 1, -1, -1):
+            open_tag, hides, suppresses, _ = self._stack[index]
+            if open_tag != tag:
+                continue
+            for popped_tag, popped_hides, popped_suppresses, _ in self._stack[index:]:
+                if popped_hides:
+                    self._hidden_depth -= 1
+                if popped_suppresses:
+                    self._suppress_depth -= 1
+            del self._stack[index:]
+            return
+
+    def handle_data(self, data: str) -> None:
+        if self._hidden_depth > 0 or self._suppress_depth > 0:
+            return
+        if not data.strip():
+            return
+        for _, _, _, control in self._stack:
+            if control is not None and not control["hidden"]:
+                control["parts"].append(data.strip())
+
+
+def _parse_site_pages(site: Path) -> dict[str, A11yParser]:
+    pages: dict[str, A11yParser] = {}
+    for path in sorted(site.rglob("*.html")):
+        parser = A11yParser()
+        parser.feed(path.read_text(encoding="utf-8"))
+        parser.close()
+        pages[path.relative_to(site).as_posix()] = parser
+    return pages
+
+
+def _control_name(control: dict) -> str:
+    label = control["attrs"].get("aria-label", "").strip()
+    if label:
+        return label
+    return " ".join(" ".join(control["parts"]).split())
+
+
+def _positive_int(value: str) -> bool:
+    return value.isdigit() and int(value) > 0
+
+
+def a11y_errors(site: Path = SITE) -> list[str]:
+    errors: list[str] = []
+    pages = _parse_site_pages(site)
+    for rel, parser in pages.items():
+        if len(parser.html_langs) != 1 or not parser.html_langs[0]:
+            errors.append(f"{rel}: <html lang> must be declared exactly once and non-empty")
+        else:
+            lang = parser.html_langs[0]
+            if rel.startswith("en/"):
+                if lang != "en":
+                    errors.append(f"{rel}: English page must declare <html lang=\"en\">, got {lang!r}")
+            elif not lang.startswith("zh-Hant"):
+                errors.append(f"{rel}: Chinese page must declare a zh-Hant <html lang>, got {lang!r}")
+
+        if not parser.headings:
+            errors.append(f"{rel}: missing heading structure")
+        else:
+            levels = [level for level, _ in parser.headings]
+            if levels.count(1) != 1:
+                errors.append(f"{rel}: expected exactly one <h1>, found {levels.count(1)}")
+            if levels[0] != 1:
+                errors.append(f"{rel}: first heading must be <h1>, found <h{levels[0]}>")
+            previous = 0
+            for level, line in parser.headings:
+                if previous and level > previous + 1:
+                    errors.append(
+                        f"{rel}:{line}: heading level jumps from <h{previous}> to <h{level}>"
+                    )
+                previous = level
+
+        for image in parser.images:
+            src = image["src"] or "(missing src)"
+            line = image["line"]
+            if not image["has_alt"]:
+                errors.append(f"{rel}:{line}: <img> missing alt attribute: {src}")
+            elif image["alt"] and not image["alt"].strip():
+                errors.append(f"{rel}:{line}: <img> alt attribute is whitespace-only: {src}")
+            if not _positive_int(image["width"]) or not _positive_int(image["height"]):
+                errors.append(f"{rel}:{line}: <img> needs positive integer width and height: {src}")
+
+        for control in parser.controls:
+            if control["hidden"]:
+                continue
+            if not _control_name(control):
+                errors.append(
+                    f"{rel}:{control['line']}: <{control['tag']}> has no accessible name"
+                )
+
+        duplicates = [value for value, count in Counter(parser.ids).items() if count > 1]
+        for value in sorted(duplicates):
+            errors.append(f"{rel}: duplicate id {value!r}")
+
+        if parser.main_present and not parser.skip_links:
+            errors.append(f"{rel}: <main> is missing a .skip-link")
+        for skip in parser.skip_links:
+            href = skip["href"]
+            if not href.startswith("#") or len(href) < 2:
+                errors.append(f"{rel}:{skip['line']}: skip-link must target an in-page id, got {href!r}")
+            elif href[1:] not in parser.ids:
+                errors.append(f"{rel}:{skip['line']}: skip-link target not found: {href}")
+
+        for link in parser.blank_links:
+            href = link["href"]
+            if href.startswith(("http://", "https://", "//")):
+                missing = {"noopener", "noreferrer"} - link["rel"]
+                if missing:
+                    errors.append(
+                        f"{rel}:{link['line']}: external target=_blank link missing "
+                        f"rel={' '.join(sorted(missing))}: {href}"
+                    )
+
+    for rel, parser in pages.items():
+        if rel.startswith("demos/") or rel == "404.html":
+            continue
+        if rel.startswith("en/"):
+            zh_rel = rel[3:]
+            en_rel = rel
+        else:
+            en_rel = "en/" + rel
+            zh_rel = rel
+        if zh_rel not in pages or en_rel not in pages or zh_rel == en_rel:
+            continue
+        source = site / rel
+        target = pages[en_rel] if rel == zh_rel else pages[zh_rel]
+        target_name = en_rel if rel == zh_rel else zh_rel
+        target_path = (site / target_name).resolve()
+        found = False
+        for anchor in parser.anchors:
+            try:
+                resolved = resolve_local(source, anchor["href"], site)
+            except ValueError:
+                resolved = None
+            if resolved == target_path:
+                found = True
+                break
+        if not found:
+            errors.append(f"{rel}: missing language switch link to {target_name}")
+        if not target.html_langs:
+            errors.append(f"{target_name}: missing <html lang>")
+    return errors
+
+
+REQUIRED_PROJECT_FIELDS = (
+    "slug", "order", "badge", "title", "card_description", "tags",
+    "image_alt", "media", "case_facts", "case_page",
+)
+REQUIRED_CASE_PAGE_FIELDS = ("title", "description", "og_title", "og_description")
+
+
+def _localized_nonempty(value: object) -> bool:
+    if isinstance(value, dict):
+        return all(
+            isinstance(value.get(locale), str) and bool(value[locale].strip())
+            for locale in ("zh", "en")
+        )
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _empty_string_errors(node: object, path: str, errors: list[str]) -> None:
+    if isinstance(node, str):
+        if not node.strip():
+            errors.append(f"data/projects.json[{path}] is empty or whitespace-only")
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            _empty_string_errors(value, f"{path}.{key}", errors)
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            _empty_string_errors(value, f"{path}[{index}]", errors)
+
+
+def data_integrity_errors(
+    data: dict | None = None,
+    site: Path | None = None,
+    cases_dir: Path | None = None,
+) -> list[str]:
+    errors: list[str] = []
+    info = DATA if data is None else data
+    cases = (ROOT / "data" / "case-studies") if cases_dir is None else Path(cases_dir)
+    if not isinstance(info, dict):
+        return ["data/projects.json must contain a JSON object"]
+    for key in ("site_url", "project_year"):
+        if not isinstance(info.get(key), str) or not info[key].strip():
+            errors.append(f"data/projects.json missing non-empty {key}")
+    for key in ("selected_title", "selected_heading"):
+        if not _localized_nonempty(info.get(key)):
+            errors.append(f"data/projects.json {key} must have non-empty zh and en strings")
+    _empty_string_errors(info, "$", errors)
+
+    projects = info.get("projects")
+    if not isinstance(projects, list) or not projects:
+        errors.append("data/projects.json must define a non-empty projects list")
+        return errors
+    slugs: list[str] = []
+    for index, project in enumerate(projects):
+        prefix = f"projects[{index}]"
+        if not isinstance(project, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+        slug = project.get("slug")
+        if not isinstance(slug, str) or not slug.strip():
+            errors.append(f"{prefix} missing non-empty slug")
+            slug = f"#{index}"
+        else:
+            slug = slug.strip()
+            if slug in slugs:
+                errors.append(f"duplicate project slug {slug!r}")
+            slugs.append(slug)
+        for field in REQUIRED_PROJECT_FIELDS:
+            if field not in project:
+                errors.append(f"project {slug}: missing required field {field!r}")
+        if not isinstance(project.get("order"), int) or isinstance(project.get("order"), bool):
+            errors.append(f"project {slug}: order must be an integer")
+        for field in ("title", "card_description", "image_alt"):
+            if not _localized_nonempty(project.get(field)):
+                errors.append(f"project {slug}: {field} must have non-empty zh and en strings")
+        tags = project.get("tags")
+        if not isinstance(tags, dict):
+            errors.append(f"project {slug}: tags must be bilingual")
+        else:
+            zh_tags = tags.get("zh")
+            en_tags = tags.get("en")
+            if not isinstance(zh_tags, list) or not isinstance(en_tags, list):
+                errors.append(f"project {slug}: tags.zh and tags.en must be lists")
+            else:
+                if not zh_tags or not en_tags:
+                    errors.append(f"project {slug}: tags.zh and tags.en must be non-empty")
+                if len(zh_tags) != len(en_tags):
+                    errors.append(f"project {slug}: tags.zh and tags.en lengths differ")
+                if any(not isinstance(t, str) or not t.strip() for t in zh_tags + en_tags):
+                    errors.append(f"project {slug}: tags must contain non-empty strings")
+        media = project.get("media")
+        if not isinstance(media, dict):
+            errors.append(f"project {slug}: media must be an object")
+        else:
+            media_type = media.get("type")
+            if not isinstance(media_type, str) or not media_type.strip():
+                errors.append(f"project {slug}: media.type missing")
+            elif media_type not in {"tracked_snapshot", "svg_render", "local_capture", "public_site_capture"}:
+                errors.append(f"project {slug}: unsupported media.type {media_type!r}")
+            source = media.get("source")
+            url = media.get("url")
+            if source is not None:
+                if not isinstance(source, str) or not source.strip():
+                    errors.append(f"project {slug}: media.source is empty")
+                elif not (ROOT / source).exists():
+                    errors.append(f"project {slug}: media.source does not exist: {source}")
+            elif not (isinstance(url, str) and url.startswith(("https://", "http://"))):
+                errors.append(f"project {slug}: media requires a source file or http(s) url")
+            for key in ("fallback_source",):
+                fallback = media.get(key)
+                if fallback is not None:
+                    if not isinstance(fallback, str) or not fallback.strip():
+                        errors.append(f"project {slug}: media.{key} is empty")
+                    elif not (ROOT / fallback).exists():
+                        errors.append(f"project {slug}: media.{key} does not exist: {fallback}")
+            if media_type in {"svg_render", "local_capture", "public_site_capture"}:
+                for key in ("width", "height"):
+                    if not isinstance(media.get(key), int) or isinstance(media.get(key), bool) or media[key] <= 0:
+                        errors.append(f"project {slug}: media.{key} must be a positive integer")
+        case_facts = project.get("case_facts")
+        if not isinstance(case_facts, dict):
+            errors.append(f"project {slug}: case_facts must be an object")
+        else:
+            for key in ("role", "scope", "status", "stack"):
+                if key not in case_facts:
+                    errors.append(f"project {slug}: case_facts missing {key!r}")
+                elif not _localized_nonempty(case_facts[key]):
+                    errors.append(f"project {slug}: case_facts.{key} must be non-empty")
+        case_page = project.get("case_page")
+        if not isinstance(case_page, dict):
+            errors.append(f"project {slug}: case_page must be bilingual")
+        else:
+            for locale in ("zh", "en"):
+                entry = case_page.get(locale)
+                if not isinstance(entry, dict):
+                    errors.append(f"project {slug}: case_page.{locale} must be an object")
+                    continue
+                for key in REQUIRED_CASE_PAGE_FIELDS:
+                    if not isinstance(entry.get(key), str) or not entry[key].strip():
+                        errors.append(f"project {slug}: case_page.{locale}.{key} missing or empty")
+        for optional in ("evidence", "demo_hint", "live_label"):
+            if project.get(optional) is not None and not _localized_nonempty(project[optional]):
+                errors.append(f"project {slug}: {optional} must be non-empty bilingual content")
+        visual = project.get("case_visual")
+        if visual is not None:
+            if not isinstance(visual, dict) or not _localized_nonempty(visual.get("caption")):
+                errors.append(f"project {slug}: case_visual.caption must have non-empty zh and en strings")
+        if project.get("demo_hint") and not project.get("live"):
+            errors.append(f"project {slug}: demo_hint requires a live URL")
+        for field in ("live", "repo"):
+            value = project.get(field)
+            if value is not None and (not isinstance(value, str) or not value.startswith(("https://", "http://"))):
+                errors.append(f"project {slug}: {field} must be an http(s) URL or null")
+
+        for locale in ("zh", "en"):
+            fragment = cases / f"{slug}.{locale}.html"
+            if not fragment.is_file():
+                errors.append(f"project {slug}: missing case study fragment {fragment.name}")
+                continue
+            text = fragment.read_text(encoding="utf-8")
+            if not text.strip():
+                errors.append(f"project {slug}: case study fragment {fragment.name} is empty")
+            elif not re.search(r"<h1\b", text, re.I):
+                errors.append(f"project {slug}: case study fragment {fragment.name} is missing <h1>")
+
+    if cases.is_dir():
+        for fragment in sorted(cases.glob("*.html")):
+            match = re.fullmatch(r"(.+)\.(zh|en)\.html", fragment.name)
+            if not match:
+                errors.append(f"unrecognized case study fragment: {fragment.name}")
+                continue
+            slug = match.group(1)
+            if slug not in slugs:
+                errors.append(f"orphan case study fragment for unknown project: {fragment.name}")
+
+    if site is not None:
+        for slug in slugs:
+            for locale in ("zh", "en"):
+                prefix = "en/" if locale == "en" else ""
+                output = site / f"{prefix}projects" / slug / "index.html"
+                if not output.is_file():
+                    errors.append(f"missing rendered case study page: {prefix}projects/{slug}/index.html")
+        for prefix in ("projects", "en/projects"):
+            directory = site / prefix
+            if not directory.is_dir():
+                continue
+            for child in sorted(directory.iterdir()):
+                if child.is_dir() and child.name not in slugs:
+                    errors.append(f"orphan rendered case study directory: {prefix}/{child.name}")
+    return errors
+
+
+def link_health_errors(site: Path = SITE) -> list[str]:
+    errors: list[str] = []
+    pages = _parse_site_pages(site)
+    id_cache: dict[Path, list[str]] = {}
+
+    def target_ids(path: Path) -> list[str]:
+        resolved = path.resolve()
+        if resolved not in id_cache:
+            if resolved.suffix.lower() == ".html":
+                parser = A11yParser()
+                parser.feed(resolved.read_text(encoding="utf-8"))
+                parser.close()
+                id_cache[resolved] = parser.ids
+            else:
+                id_cache[resolved] = []
+        return id_cache[resolved]
+
+    for rel, parser in pages.items():
+        source = site / rel
+        own_ids = set(parser.ids)
+        for anchor in parser.anchors:
+            href = anchor["href"]
+            line = anchor["line"]
+            if not href:
+                errors.append(f"{rel}:{line}: anchor has an empty href")
+                continue
+            parsed = urlparse(href)
+            if parsed.scheme in {"http", "https", "mailto", "tel", "data", "javascript"} or href.startswith("//"):
+                continue
+            if not parsed.path:
+                if not parsed.fragment:
+                    errors.append(f"{rel}:{line}: placeholder anchor href={href!r} has no target")
+                elif parsed.fragment not in own_ids:
+                    errors.append(f"{rel}:{line}: dead in-page anchor #{parsed.fragment}")
+                continue
+            try:
+                target = resolve_local(source, href, site)
+            except ValueError:
+                continue
+            if target is None:
+                continue
+            if not target.exists():
+                continue
+            if parsed.fragment and target.suffix.lower() == ".html":
+                if parsed.fragment not in set(target_ids(target)):
+                    try:
+                        target_rel = target.relative_to(site.resolve()).as_posix()
+                    except ValueError:
+                        target_rel = str(target)
+                    errors.append(f"{rel}:{line}: dead anchor {href} (target {target_rel} has no #{parsed.fragment})")
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
     if not SITE.exists():
@@ -928,6 +1421,9 @@ def main() -> int:
     errors.extend(seo_errors(SITE, DATA))
     errors.extend(performance_errors())
     errors.extend(observability_errors())
+    errors.extend(a11y_errors(SITE))
+    errors.extend(data_integrity_errors(DATA, SITE, ROOT / "data" / "case-studies"))
+    errors.extend(link_health_errors(SITE))
 
     if errors:
         print("Site checks failed:")

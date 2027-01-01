@@ -1006,5 +1006,246 @@ class RenderSiteSeoTests(unittest.TestCase):
         self.assertRegex(transformed, r'<main\b[^>]*id="main"')
 
 
+def a11y_page(
+    *,
+    lang: str = "zh-Hant-TW",
+    body: str = (
+        '<a class="skip-link" href="#main">跳到主要內容</a>'
+        '<main id="main"><h1>標題</h1>'
+        '<img src="a.png" alt="示意圖" width="10" height="10">'
+        '<a href="#main">回到主要內容</a>'
+        '<button type="button">送出</button></main>'
+    ),
+) -> str:
+    return (
+        f'<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8">'
+        f"<title>Page</title></head><body>{body}</body></html>"
+    )
+
+
+class A11yGateTests(unittest.TestCase):
+    def test_valid_page_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "demos" / "demo").mkdir(parents=True)
+            (site / "demos" / "demo" / "index.html").write_text(
+                a11y_page(
+                    body=(
+                        '<a class="skip-link" href="#main">Skip</a>'
+                        '<main id="main"><h1>Title</h1><h2>Section</h2>'
+                        '<img src="a.png" alt="Preview" width="10" height="10">'
+                        '<img src="b.png" alt="" width="10" height="10">'
+                        '<a href="https://example.com" target="_blank" rel="noopener noreferrer">External</a>'
+                        '<a href="#main" aria-label="Back to main"><span aria-hidden="true">↑</span></a>'
+                        '<button type="button">Submit</button></main>'
+                    )
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(check_site.a11y_errors(site), [])
+
+    def test_image_alt_and_dimensions_are_enforced(self) -> None:
+        cases = {
+            "missing alt": '<img src="a.png" width="10" height="10">',
+            "whitespace alt": '<img src="a.png" alt="   " width="10" height="10">',
+            "missing width": '<img src="a.png" alt="Preview" height="10">',
+            "zero height": '<img src="a.png" alt="Preview" width="10" height="0">',
+        }
+        for label, image in cases.items():
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                site = Path(tmp)
+                (site / "demos" / "demo").mkdir(parents=True)
+                (site / "demos" / "demo" / "index.html").write_text(
+                    a11y_page(body=f'<a class="skip-link" href="#main">Skip</a><main id="main"><h1>Title</h1>{image}</main>'),
+                    encoding="utf-8",
+                )
+                errors = check_site.a11y_errors(site)
+                self.assertTrue(any("alt" in error or "width" in error or "height" in error for error in errors), errors)
+
+    def test_heading_structure_and_control_names(self) -> None:
+        cases = {
+            "missing h1": ("<h2>Section</h2>", "expected exactly one <h1>"),
+            "first heading not h1": ("<h2>Sub</h2><h1>Title</h1>", "first heading must be <h1>"),
+            "heading jump": ("<h1>Title</h1><h3>Skip</h3>", "heading level jumps"),
+            "unnamed button": ("<h1>Title</h1><button type=\"button\"></button>", "no accessible name"),
+            "unnamed link": ("<h1>Title</h1><a href=\"#main\"></a>", "no accessible name"),
+        }
+        for label, (content, expected) in cases.items():
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                site = Path(tmp)
+                (site / "demos" / "demo").mkdir(parents=True)
+                (site / "demos" / "demo" / "index.html").write_text(
+                    a11y_page(body=f'<a class="skip-link" href="#main">Skip</a><main id="main">{content}</main>'),
+                    encoding="utf-8",
+                )
+                errors = check_site.a11y_errors(site)
+                self.assertTrue(any(expected in error for error in errors), errors)
+
+    def test_language_skip_link_blank_links_and_duplicate_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "demos" / "demo").mkdir(parents=True)
+            page = a11y_page(
+                lang="en",
+                body=(
+                    '<main id="main"><h1 id="dup">Title</h1><div id="dup"></div>'
+                    '<a href="https://example.com" target="_blank">Unsafe</a></main>'
+                ),
+            )
+            (site / "demos" / "demo" / "index.html").write_text(page, encoding="utf-8")
+            errors = check_site.a11y_errors(site)
+            self.assertTrue(any("zh-Hant" in error for error in errors), errors)
+            self.assertTrue(any("missing a .skip-link" in error for error in errors), errors)
+            self.assertTrue(any("missing rel=noopener noreferrer" in error for error in errors), errors)
+            self.assertTrue(any("duplicate id" in error for error in errors), errors)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "demos" / "demo").mkdir(parents=True)
+            page = a11y_page(body='<a class="skip-link" href="#missing">Skip</a><main id="main"><h1>Title</h1></main>')
+            (site / "demos" / "demo" / "index.html").write_text(page, encoding="utf-8")
+            errors = check_site.a11y_errors(site)
+            self.assertTrue(any("skip-link target not found" in error for error in errors), errors)
+
+    def test_bilingual_pair_requires_language_switch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "en").mkdir()
+            zh = '<a class="skip-link" href="#main">跳</a><main id="main"><h1>標題</h1></main>'
+            en = '<a class="skip-link" href="#main">Skip</a><main id="main"><h1>Title</h1></main>'
+            (site / "index.html").write_text(a11y_page(body=zh), encoding="utf-8")
+            (site / "en" / "index.html").write_text(a11y_page(lang="en", body=en), encoding="utf-8")
+            errors = check_site.a11y_errors(site)
+            self.assertTrue(any("missing language switch link to en/index.html" in error for error in errors), errors)
+            self.assertTrue(any("missing language switch link to index.html" in error for error in errors), errors)
+
+            (site / "index.html").write_text(
+                a11y_page(body=zh + '<a href="/en/">EN</a>'), encoding="utf-8"
+            )
+            (site / "en" / "index.html").write_text(
+                a11y_page(lang="en", body=en + '<a href="/">中文</a>'), encoding="utf-8"
+            )
+            self.assertEqual(check_site.a11y_errors(site), [])
+
+
+class DataIntegrityTests(unittest.TestCase):
+    def test_repository_data_and_fragments_are_complete(self) -> None:
+        self.assertEqual(
+            check_site.data_integrity_errors(check_site.DATA, None, ROOT / "data" / "case-studies"),
+            [],
+        )
+
+    def test_detects_empty_strings_missing_fields_and_empty_bilingual_values(self) -> None:
+        data = copy.deepcopy(check_site.DATA)
+        data["projects"][0]["badge"] = "   "
+        data["projects"][0]["title"]["en"] = ""
+        data["projects"][0]["tags"]["en"] = data["projects"][0]["tags"]["en"][:1]
+        del data["projects"][0]["case_facts"]["stack"]
+        errors = check_site.data_integrity_errors(data, None, ROOT / "data" / "case-studies")
+        self.assertTrue(any("empty or whitespace-only" in error for error in errors), errors)
+        self.assertTrue(any("title must have non-empty zh and en" in error for error in errors), errors)
+        self.assertTrue(any("tags.zh and tags.en lengths differ" in error for error in errors), errors)
+        self.assertTrue(any("case_facts missing 'stack'" in error for error in errors), errors)
+
+    def test_detects_missing_empty_orphan_and_headingless_fragments(self) -> None:
+        data = copy.deepcopy(check_site.DATA)
+        project = data["projects"][0]
+        slug = project["slug"]
+        data["projects"] = [project]
+        with tempfile.TemporaryDirectory() as tmp:
+            cases = Path(tmp) / "cases"
+            cases.mkdir()
+            (cases / f"{slug}.zh.html").write_text("<h1>標題</h1>", encoding="utf-8")
+            (cases / f"{slug}.en.html").write_text("<p>No heading</p>", encoding="utf-8")
+            (cases / "stale.zh.html").write_text("<h1>Old</h1>", encoding="utf-8")
+            errors = check_site.data_integrity_errors(data, None, cases)
+            self.assertTrue(any("missing <h1>" in error for error in errors), errors)
+            self.assertTrue(any("orphan case study fragment" in error for error in errors), errors)
+
+            (cases / f"{slug}.en.html").write_text("   ", encoding="utf-8")
+            (cases / f"{slug}.zh.html").unlink()
+            errors = check_site.data_integrity_errors(data, None, cases)
+            self.assertTrue(any(f"missing case study fragment {slug}.zh.html" in error for error in errors), errors)
+            self.assertTrue(any("is empty" in error for error in errors), errors)
+
+    def test_detects_missing_and_orphan_rendered_pages(self) -> None:
+        data = copy.deepcopy(check_site.DATA)
+        project = data["projects"][0]
+        slug = project["slug"]
+        data["projects"] = [project]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cases = root / "cases"
+            cases.mkdir()
+            for locale in ("zh", "en"):
+                (cases / f"{slug}.{locale}.html").write_text("<h1>Case</h1>", encoding="utf-8")
+            site = root / "site"
+            (site / "projects" / slug).mkdir(parents=True)
+            (site / "en" / "projects" / slug).mkdir(parents=True)
+            (site / "projects" / slug / "index.html").write_text("<h1>Case</h1>", encoding="utf-8")
+            (site / "en" / "projects" / slug / "index.html").write_text("<h1>Case</h1>", encoding="utf-8")
+            self.assertEqual(check_site.data_integrity_errors(data, site, cases), [])
+            (site / "projects" / "stale").mkdir()
+            (site / "en" / "projects" / slug / "index.html").unlink()
+            errors = check_site.data_integrity_errors(data, site, cases)
+            self.assertTrue(any(f"orphan rendered case study directory: projects/stale" in error for error in errors), errors)
+            self.assertTrue(any(f"missing rendered case study page: en/projects/{slug}/index.html" in error for error in errors), errors)
+
+
+class LinkHealthTests(unittest.TestCase):
+    def test_valid_links_and_fragments_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "en" / "projects" / "demo").mkdir(parents=True)
+            (site / "contact").mkdir()
+            (site / "index.html").write_text(
+                a11y_page(body=(
+                    '<a class="skip-link" href="#main">跳</a>'
+                    '<main id="main"><h1>首頁</h1>'
+                    '<a href="/en/projects/demo/">Demo</a>'
+                    '<a href="contact/#form">Contact</a>'
+                    '<a href="https://example.com/x#y">External</a></main>'
+                )),
+                encoding="utf-8",
+            )
+            (site / "en" / "projects" / "demo" / "index.html").write_text(
+                a11y_page(lang="en", body='<a class="skip-link" href="#main">Skip</a><main id="main"><h1>Demo</h1><p id="specs">Specs</p><a href="#specs">Specs</a></main>'),
+                encoding="utf-8",
+            )
+            (site / "contact" / "index.html").write_text(
+                a11y_page(body='<a class="skip-link" href="#main">跳</a><main id="main"><h1>Contact</h1><p id="form">Form</p><a href="/">Home</a></main>'),
+                encoding="utf-8",
+            )
+            self.assertEqual(check_site.link_health_errors(site), [])
+
+    def test_dead_fragments_and_placeholder_anchors_are_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "en" / "projects" / "demo").mkdir(parents=True)
+            (site / "index.html").write_text(
+                a11y_page(body=(
+                    '<a class="skip-link" href="#main">跳</a>'
+                    '<main id="main"><h1>首頁</h1>'
+                    '<a href="#missing">Dead in page</a>'
+                    '<a href="/en/projects/demo/#nope">Dead cross page</a>'
+                    '<a href="#">Placeholder</a>'
+                    '<a href="">Empty</a>'
+                    '<a href="/missing-page/">Missing page</a>'
+                    '</main>'
+                )),
+                encoding="utf-8",
+            )
+            (site / "en" / "projects" / "demo" / "index.html").write_text(
+                a11y_page(lang="en", body='<a class="skip-link" href="#main">Skip</a><main id="main"><h1>Demo</h1><p id="specs">Specs</p></main>'),
+                encoding="utf-8",
+            )
+            errors = check_site.link_health_errors(site)
+            self.assertTrue(any("dead in-page anchor #missing" in error for error in errors), errors)
+            self.assertTrue(any("dead anchor /en/projects/demo/#nope" in error for error in errors), errors)
+            self.assertTrue(any("placeholder anchor" in error for error in errors), errors)
+            self.assertTrue(any("empty href" in error for error in errors), errors)
+            self.assertFalse(any("Missing page" in error for error in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3,11 +3,13 @@
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector('#site-nav');
   if (toggle && nav) {
-    const closeMenu = () => {
+    const closeMenu = (restoreFocus = false) => {
+      const wasOpen = toggle.getAttribute('aria-expanded') === 'true';
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', root.lang.startsWith('en') ? 'Open navigation' : '開啟導覽');
       toggle.textContent = '☰';
       nav.classList.remove('is-open');
+      if (restoreFocus && wasOpen && typeof toggle.focus === 'function') toggle.focus();
     };
     closeMenu();
     toggle.addEventListener('click', () => {
@@ -20,10 +22,21 @@
         nav.classList.add('is-open');
       }
     });
-    nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
+    nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => closeMenu()));
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(true); });
     window.addEventListener('resize', () => { if (window.innerWidth > 900) closeMenu(); });
   }
+
+  // Move keyboard focus to the skip-link target so the next Tab continues in main content.
+  document.querySelectorAll('.skip-link').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (typeof link.hash !== 'string' || !link.hash.startsWith('#')) return;
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      target.setAttribute('tabindex', '-1');
+      if (typeof target.focus === 'function') target.focus();
+    });
+  });
 
   // Update the active navigation link, scroll progress and back-to-top control.
   const mobileSectionLabel = document.querySelector('.mobile-section-label');
