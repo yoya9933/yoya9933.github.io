@@ -5,8 +5,8 @@
     "en": "Start with the work, then the stack."
   },
   "selected_heading": {
-    "zh": "十二個代表專案，旗艦三案領銜：浮標資料分析 V2、成大教務 FAQ 智慧問答、大倉代領 CMS 實際營運；另有活動報到、加班管理、學分地圖、工程違約金風險評估與即時多人遊戲等作品。",
-    "en": "Twelve projects, led by three flagships: Buoy Analytics V2, the NCKU Academic FAQ Assistant, and the 大倉代領 CMS in production — plus event check-in, overtime management, a credit planner, liquidated-damages risk analysis, and real-time multiplayer games."
+    "zh": "十三個代表專案，旗艦三案領銜：浮標資料分析 V2、成大教務 FAQ 智慧問答、大倉代領 CMS 實際營運；另有水海基金會官網、活動報到、加班管理、學分地圖、工程違約金風險評估與即時多人遊戲等作品。",
+    "en": "Thirteen projects, led by three flagships: Buoy Analytics V2, the NCKU Academic FAQ Assistant, and the 大倉代領 CMS in production — plus the Shuihai Foundation website, event check-in, overtime management, a credit planner, liquidated-damages risk analysis, and real-time multiplayer games."
   },
   "projects": [
     {
@@ -943,6 +943,97 @@
       "evidence": {
         "zh": "公開 repo（liquidated-damages-risk-tool）收錄完整 Streamlit 應用、824 件 AI 標註資料包與自動化驗證腳本 validate_streamlit_app.py；輸出呈現風險評估與回測結果，個案判讀以裁判原文與專業法律意見為準。",
         "en": "The public liquidated-damages-risk-tool repository includes the Streamlit app, the 824-case AI-annotated workbook, and validate_streamlit_app.py; outputs represent backtested risk estimates rather than legal advice."
+      }
+    },
+    {
+      "slug": "shuihai-foundation",
+      "order": 13,
+      "featured": false,
+      "badge": "LIVE · CLOUDFLARE CMS",
+      "title": {
+        "zh": "水海基金會官網",
+        "en": "Shuihai Foundation Website & CMS"
+      },
+      "card_description": {
+        "zh": "為財團法人成大水利海洋研究發展文教基金會打造官網與內容管理後台，涵蓋 9 個公開頁面、6 項獎學金辦法、人員與組別管理、R2 檔案上傳，並以 Cloudflare Workers、D1 原子排序與 Miniflare 測試確保穩定運作。",
+        "en": "Built the official website and CMS for the NCKU Hydraulic & Ocean Research and Development Cultural & Educational Foundation (Shuihai Foundation), combining 9 SSR public pages, 6 scholarship programs, personnel and group management, R2 file storage, atomic D1 reordering, and Miniflare integration tests."
+      },
+      "tags": {
+        "zh": [
+          "Cloudflare Workers + D1 + R2",
+          "9 頁官網 · 6 大後台模組",
+          "Miniflare 自動化測試"
+        ],
+        "en": [
+          "Cloudflare Workers + D1 + R2",
+          "9 public pages · 6 admin modules",
+          "Miniflare test suite"
+        ]
+      },
+      "image_alt": {
+        "zh": "水海基金會官網公開首頁預覽",
+        "en": "Shuihai Foundation website public homepage preview"
+      },
+      "media": {
+        "type": "public_site_capture",
+        "url": "https://foundation-a-scholarships-2026.ncku-9946.chatgpt.site/",
+        "width": 1440,
+        "height": 900,
+        "virtual_time_budget": 6000,
+        "timeout_seconds": 35,
+        "quality": 84,
+        "fallback_source": "assets/projects/shuihai-foundation.svg",
+        "fallback_width": 1440,
+        "fallback_height": 900
+      },
+      "case_visual": {
+        "caption": {
+          "zh": "水海基金會官網公開首頁預覽（foundation-a-scholarships-2026.ncku-9946.chatgpt.site）。",
+          "en": "Live public homepage preview of the Shuihai Foundation website."
+        }
+      },
+      "repo": "https://github.com/yoya9933/shuihai-foundation",
+      "live": "https://foundation-a-scholarships-2026.ncku-9946.chatgpt.site/",
+      "live_label": {
+        "zh": "查看正式網站 ↗",
+        "en": "Visit Live Site ↗"
+      },
+      "case_facts": {
+        "role": {
+          "zh": "全端官網與 CMS 開發",
+          "en": "Full-stack website & CMS development"
+        },
+        "scope": {
+          "zh": "SSR 官網 · 管理後台 · D1 併發控制 · R2 檔案驗證",
+          "en": "SSR public site · admin CMS · D1 concurrency · R2 file validation"
+        },
+        "status": {
+          "zh": "已上線公開網站 · 公開 Repository",
+          "en": "Live public website · public repository"
+        },
+        "stack": "JavaScript (ESM) · Cloudflare Workers · D1 · R2 · esbuild · Miniflare"
+      },
+      "case_page": {
+        "zh": {
+          "title": "水海基金會官網｜Yu Case Study",
+          "description": "以 Cloudflare Workers、D1 與 R2 打造財團法人成大水利海洋研究發展文教基金會官網與內容管理後台，涵蓋獎學金、組織人事、公告、檔案下載與自動化測試。",
+          "og_title": "水海基金會官網｜Yu",
+          "og_description": "9 個公開頁面、6 大後台管理模組、D1 原子排序與版本號檢查、R2 附件簽章驗證與 Miniflare 自動化測試。"
+        },
+        "en": {
+          "title": "Shuihai Foundation Website & CMS | Yu Case Study",
+          "description": "Official website and content management system for the Shuihai Foundation built with Cloudflare Workers, D1, and R2, covering scholarships, organization, personnel, announcements, and Miniflare tests.",
+          "og_title": "Shuihai Foundation Website & CMS | Yu",
+          "og_description": "Nine SSR public pages, six CMS admin modules, atomic D1 reordering with optimistic locking, R2 file validation, and Miniflare tests."
+        }
+      },
+      "demo_hint": {
+        "zh": "瀏覽公開官網的獎學金資訊、組織架構、人員名單、組織章程與文件下載頁。",
+        "en": "Browse the live foundation site for scholarships, organization, personnel directory, charter, and downloads."
+      },
+      "evidence": {
+        "zh": "公開網站涵蓋 9 個頁面與 6 項成大水利海洋相關獎學金辦法，公開 repo（shuihai-foundation）收錄 4 份 D1 SQL 遷移檔、Workers SSR／CMS 原始碼與 Node.js + Miniflare 測試套件。",
+        "en": "The live site serves 9 public pages and 6 NCKU hydraulic & ocean scholarship programs; the public shuihai-foundation repository includes 4 D1 SQL migrations, Worker SSR/CMS code, and Node.js + Miniflare tests."
       }
     }
   ],
